@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aluma-os-v61';
+const CACHE_NAME = 'aluma-os-v62';
 const APP_SHELL = [
   './manifest.webmanifest',
   './icons/icon-192.png',

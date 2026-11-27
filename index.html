@@ -1139,6 +1139,7 @@ input[type="date"]::-webkit-calendar-picker-indicator,input[type="datetime-local
 @media(max-width:800px){.central-body{padding:16px}.central-knowledge{grid-template-columns:1fr;gap:20px}.central-topic-nav{border-right:0;padding-right:0;border-bottom:1px solid var(--border);padding-bottom:8px;max-height:240px;overflow:auto}.central-document h1{font-size:24px}.central-document-header{gap:12px;flex-wrap:wrap}.central-edit-scroll{padding:16px}.central-edit-footer{padding:12px 16px}.central-meeting-fields{grid-template-columns:1fr}.central-file{align-items:flex-start;flex-direction:column;gap:12px}.central-file .central-item-actions{width:100%}.central-file .central-item-actions>.btn:first-child{flex:1}.central-team-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.central-tabs{margin-top:10px}.central-rich-editor{padding:12px}.central-meetings{grid-template-columns:1fr}.central-toolbar{flex-wrap:wrap}}
 
 .central-search{width:min(520px,100%);display:block}.central-edit-modal .mhdr .mtitle{flex:1}.central-edit-scroll>.flbl,.central-meeting-fields .flbl{display:block;margin-bottom:6px}.central-edit-scroll>.fi{display:block;width:100%}.central-document>a.btn{margin-bottom:18px}
+.client-visibility{border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin:18px 0 8px;min-width:0;background:var(--bg3)}.client-visibility legend{font-size:12px;font-weight:700;color:var(--text2);padding:0 6px}.client-visibility label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);padding:7px 0;cursor:pointer;line-height:1.5}.client-visibility input{width:17px;height:17px;flex-shrink:0;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1272,6 +1273,7 @@ input[type="date"]::-webkit-calendar-picker-indicator,input[type="datetime-local
         <div class="ff"><label class="flbl">Nicho</label><input class="fi" id="c-niche" placeholder="Ex: Fisioterapeuta"></div>
         <div class="ff"><label class="flbl">Cor</label><input type="color" class="fi" id="c-color" value="#8483ff" style="padding:3px;height:36px;cursor:pointer"></div>
       </div>
+      <fieldset class="client-visibility"><legend>Visibilidade nas visões gerais</legend><label><input type="checkbox" id="c-show-general-calendar" checked> Mostrar no calendário geral</label><label><input type="checkbox" id="c-show-general-kanban" checked> Mostrar no kanban geral</label></fieldset>
       <div class="brow">
         <button class="btn btn-p" onclick="saveClient()">Salvar</button>
         <button class="btn btn-s" onclick="closeClientModal()">Cancelar</button>
@@ -2045,12 +2047,13 @@ async function renderTodosTab(){
   else await renderCalendario(el);
 }
 
+function clientVisibleInGeneral(client,view){return !client?.inactive&&client?.[view==='calendar'?'showInGeneralCalendar':'showInGeneralKanban']!==false;}
 async function renderGlobalKanban(container){
   const {db,collection,getDocs}=window._fb;
   container.innerHTML=`<div class="kanban-outer"><div class="kanban-board" id="global-kb"><div class="loading"><div class="spinner"></div></div></div></div>`;
   const snap=await getDocs(collection(db,'packs'));
   let allP=[]; snap.forEach(d=>allP.push({id:d.id,...d.data()}));
-  allP=allP.filter(p=>!clients[p.clientId]?.inactive);
+  allP=allP.filter(p=>clientVisibleInGeneral(clients[p.clientId],'kanban'));
   const board=document.getElementById('global-kb'); if(!board) return;
   board.innerHTML=STATUSES.map(s=>{
     const col=allP.filter(p=>normalizePackStatusId(p.status)===s.id);
@@ -3815,6 +3818,7 @@ function installSharedReads(){
 const AUDIT_COLLECTIONS=new Set(['posts','packs','clients','pauta','clientDocs','macro_plans','reunioes']);
 const AUDIT_IGNORED=new Set(['updatedAt','lastEdit','designBriefingMeta','designBriefingVersions','finalZip']);
 const AUDIT_LABELS={title:'Título',status:'Status',format:'Formato',postDate:'Data e hora',deliveryDate:'Data de entrega',audiovisualLevel:'Nível de edição',audiovisualEditor:'Responsável edição',driveLink:'Pasta Google Drive',designBriefing:'Texto do conteúdo',designBriefingHtml:'Formatação do conteúdo',caption:'Legenda',references:'Informações importantes',images:'Referências visuais',finalFiles:'Arquivos finais',comments:'Comentários',assignees:'Responsáveis',month:'Mês do conteúdo',operationalMonth:'Mês operacional',dueDate:'Data de entrega',orientacoes:'Orientações do mês',orientacoesRefs:'Referências do mês',refLinks:'Links de referência',refLink:'Link de referência',order:'Ordem',name:'Nome',photo:'Foto',inactive:'Cliente inativo',offboardingChecklist:'Checklist de desligamento'};
+Object.assign(AUDIT_LABELS,{showInGeneralCalendar:'Mostrar no calendário geral',showInGeneralKanban:'Mostrar no kanban geral'});
 function auditValueAt(data,key){return key.split('.').reduce((a,k)=>a?.[k],data);}
 function auditEqual(a,b){return JSON.stringify(a??null)===JSON.stringify(b??null);}
 function installAuditTrail(){
@@ -5165,6 +5169,7 @@ function changeCLC(d){ cliCalDate.setDate(1); cliCalDate.setMonth(cliCalDate.get
 
 // ===== GENERAL CALENDAR =====
 async function renderCalendario(container){
+  if(calFC&&!clientVisibleInGeneral(clients[calFC],'calendar'))calFC='';
   const isGlobal=!container;
   const main=isGlobal?document.getElementById('main'):container;
   const calHTML=`${isGlobal?`<div class="ph"><div class="ptitle">📅 Calendário Geral</div><div class="psub">Todos os clientes</div></div>`:''}<div class="calwrap">
@@ -5175,7 +5180,7 @@ async function renderCalendario(container){
       <div class="cal-filters">
         <select class="calf" onchange="calFC=this.value;renderCalGrid2()">
           <option value="">Todos os clientes</option>
-          ${Object.values(clients).filter(c=>!c.inactive).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}
+          ${Object.values(clients).filter(c=>clientVisibleInGeneral(c,'calendar')).map(c=>`<option value="${c.id}" ${calFC===c.id?'selected':''}>${escHtml(c.name)}</option>`).join('')}
         </select>
         <select class="calf" onchange="calFF=this.value;renderCalGrid2()">
           <option value="">Todos os formatos</option>
@@ -5190,12 +5195,13 @@ async function renderCalendario(container){
   await renderCalGrid2();
 }
 async function renderCalGrid2(){
+  if(calFC&&!clientVisibleInGeneral(clients[calFC],'calendar'))calFC='';
   const {db,collection,getDocs}=window._fb;
   const yr=calDate.getFullYear(),mo=calDate.getMonth();
   const t=document.getElementById('cal-title'); if(t) t.textContent=`${MONTHS[mo]} ${yr}`;
   const snap=await getDocs(collection(db,'posts'));
   let all=[]; snap.forEach(d=>all.push({id:d.id,...d.data()}));
-  all=all.filter(p=>!clients[p.clientId]?.inactive);
+  all=all.filter(p=>clientVisibleInGeneral(clients[p.clientId],'calendar'));
   if(calFC) all=all.filter(p=>p.clientId===calFC);
   if(calFF) all=all.filter(p=>p.format===calFF);
   const range=calendarVisibleRange(yr,mo);
@@ -5742,7 +5748,7 @@ async function sdf(k,v){
 }
 
 // ===== ADD CLIENT =====
-function showAddClient(){ document.getElementById('client-mo').classList.add('open'); renderAssigneeChips(); }
+function showAddClient(){ document.getElementById('c-show-general-calendar').checked=true;document.getElementById('c-show-general-kanban').checked=true;document.getElementById('client-mo').classList.add('open'); renderAssigneeChips(); }
 function closeClientModal(){ document.getElementById('client-mo').classList.remove('open'); ['c-name','c-handle','c-niche'].forEach(id=>document.getElementById(id).value=''); }
 async function saveClient(){
   const name=document.getElementById('c-name').value.trim();
@@ -5750,11 +5756,13 @@ async function saveClient(){
   const niche=document.getElementById('c-niche').value.trim();
   const color=document.getElementById('c-color').value;
   if(!name){ showToast('Nome obrigatório','err'); return; }
+  const showInGeneralCalendar=document.getElementById('c-show-general-calendar')?.checked!==false;
+  const showInGeneralKanban=document.getElementById('c-show-general-kanban')?.checked!==false;
   const {db,addDoc,collection}=window._fb;
-  const ref=await addDoc(collection(db,'clients'),{name,handle,niche,color,createdAt:Date.now(),members:[currentUser.uid],inactive:false,offboardingChecklist:{acessos:false,ultimaEntrega:false,arquivos:false,financeiro:false,obs:''}});
-  clients[ref.id]={id:ref.id,name,handle,niche,color,members:[currentUser.uid],inactive:false,offboardingChecklist:{acessos:false,ultimaEntrega:false,arquivos:false,financeiro:false,obs:''}};
+  const ref=await addDoc(collection(db,'clients'),{name,handle,niche,color,showInGeneralCalendar,showInGeneralKanban,createdAt:Date.now(),members:[currentUser.uid],inactive:false,offboardingChecklist:{acessos:false,ultimaEntrega:false,arquivos:false,financeiro:false,obs:''}});
+  clients[ref.id]={id:ref.id,name,handle,niche,color,showInGeneralCalendar,showInGeneralKanban,members:[currentUser.uid],inactive:false,offboardingChecklist:{acessos:false,ultimaEntrega:false,arquivos:false,financeiro:false,obs:''}};
   closeClientModal(); renderSidebar();
-  if(currentView==='todos') renderTodos(); else renderClientes();
+  if(currentView==='todos') renderTodos(); else await setView('client',ref.id);
   showToast(`${name} adicionado!`,'ok');
 }
 
@@ -7811,6 +7819,8 @@ function showEditClient(){
   document.getElementById('ec-color').value=cl.color||'#8483ff';
   document.getElementById('ec-instagram-id').value=cl.instagramId||'';
   document.getElementById('ec-activity').value=cl.inactive?'inactive':'active';
+  document.getElementById('ec-show-general-calendar').checked=cl.showInGeneralCalendar!==false;
+  document.getElementById('ec-show-general-kanban').checked=cl.showInGeneralKanban!==false;
   const off=cl.offboardingChecklist||{};
   document.getElementById('ec-off-acessos').checked=!!off.acessos;
   document.getElementById('ec-off-entrega').checked=!!off.ultimaEntrega;
@@ -7871,7 +7881,9 @@ async function saveEditClient(){
     financeiro:!!document.getElementById('ec-off-financeiro')?.checked,
     obs:document.getElementById('ec-off-obs')?.value||''
   };
-  const data={name,handle,niche,color,instagramId,inactive,offboardingChecklist};
+  const showInGeneralCalendar=document.getElementById('ec-show-general-calendar').checked;
+  const showInGeneralKanban=document.getElementById('ec-show-general-kanban').checked;
+  const data={name,handle,niche,color,instagramId,inactive,showInGeneralCalendar,showInGeneralKanban,offboardingChecklist};
   if(editClientPhotoB64) data.photo=editClientPhotoB64;
   await updateDoc(doc(db,'clients',editingClientId),data);
   clients[editingClientId]={...clients[editingClientId],...data};
@@ -11178,6 +11190,7 @@ startDateEnhancement();
           <option value="inactive">Inativo</option>
         </select>
       </div>
+      <fieldset class="client-visibility"><legend>Visibilidade nas visões gerais</legend><label><input type="checkbox" id="ec-show-general-calendar"> Mostrar no calendário geral</label><label><input type="checkbox" id="ec-show-general-kanban"> Mostrar no kanban geral</label></fieldset>
       <div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)">
         <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:10px">Checklist de desligamento</div>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px">
@@ -11471,7 +11484,7 @@ startDateEnhancement();
   if (!('serviceWorker' in navigator)) return;
   if (!['http:', 'https:'].includes(window.location.protocol)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js?v=61').then(function(reg){ reg.update(); }).catch(function(err){
+    navigator.serviceWorker.register('./sw.js?v=62').then(function(reg){ reg.update(); }).catch(function(err){
       console.warn('Service worker registration failed:', err);
     });
   });
