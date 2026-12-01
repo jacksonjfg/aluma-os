@@ -11537,7 +11537,7 @@ startDateEnhancement();
 </style>
 <script>
 // ===== PUBLICAÇÃO DIRETA NO INSTAGRAM (Agendador Aluma) =====
-// Os agendamentos ficam na coleção ig_schedule. A Cloud Function
+// Os agendamentos ficam na coleção publicacoes_ig. A Cloud Function
 // publicarAgendadosInstagram roda a cada 5 min e publica o que venceu.
 // O resumo do status fica dentro do post, em post.igPublish.
 const IG_PUB_STATUS={
@@ -11753,8 +11753,8 @@ async function igPubSchedule(pid,now=false,force=false){
     // 2. cancela o agendamento anterior, se houver
     const oldId=post.igPublish?.scheduleId;
     if(oldId&&['agendado','erro'].includes(igPubState(post))){
-      try{ const old=await getDoc(doc(db,'ig_schedule',oldId)); if(old.exists()&&old.data().status==='processando'){ throw new Error('Esse post está sendo publicado agora. Aguarde terminar.'); }
-        await updateDoc(doc(db,'ig_schedule',oldId),{status:'cancelado',updatedAt:Date.now()}); }catch(e){ if(/publicado agora/.test(e.message)) throw e; }
+      try{ const old=await getDoc(doc(db,'publicacoes_ig',oldId)); if(old.exists()&&old.data().status==='processando'){ throw new Error('Esse post está sendo publicado agora. Aguarde terminar.'); }
+        await updateDoc(doc(db,'publicacoes_ig',oldId),{status:'cancelado',updatedAt:Date.now()}); }catch(e){ if(/publicado agora/.test(e.message)) throw e; }
     }
     // 3. cria o agendamento
     _igPubBusy[pid]='Salvando agendamento…'; igPubRefresh(pid);
@@ -11765,7 +11765,7 @@ async function igPubSchedule(pid,now=false,force=false){
       caption:String(post.caption||''), useLiveCaption:true, title:post.title||'',
       scheduledAt:ms, status:'agendado', attempts:0, createdAt:Date.now(), createdBy:who, updatedAt:Date.now()
     };
-    const refDoc=await addDoc(collection(db,'ig_schedule'),job);
+    const refDoc=await addDoc(collection(db,'publicacoes_ig'),job);
     const payload={igPublish:{scheduleId:refDoc.id,status:'agendado',scheduledAt:ms,kind,mediaCount:media.length,by:who,at:Date.now(),error:''}};
     if(!['agendamento','concluido'].includes(post.status)){
       if(typeof spfDirect==='function'&&posts?.[pid]) await spfDirect(pid,'status','agendamento');
@@ -11814,9 +11814,9 @@ async function igPubCancel(pid){
   if(!confirm('Cancelar o agendamento deste post no Instagram?')) return;
   try{
     const {db,doc,getDoc,updateDoc}=window._fb;
-    const s=await getDoc(doc(db,'ig_schedule',id));
+    const s=await getDoc(doc(db,'publicacoes_ig',id));
     if(s.exists()&&s.data().status==='processando'){ showToast('Já está publicando, não dá mais para cancelar','err'); return; }
-    if(s.exists()) await updateDoc(doc(db,'ig_schedule',id),{status:'cancelado',updatedAt:Date.now()});
+    if(s.exists()) await updateDoc(doc(db,'publicacoes_ig',id),{status:'cancelado',updatedAt:Date.now()});
     await igPubUpdatePost(pid,{'igPublish.status':'cancelado','igPublish.error':''});
     showToast('Agendamento cancelado','inf');
   }catch(e){ console.error(e); showToast('Não consegui cancelar','err'); }
@@ -11830,14 +11830,14 @@ async function igPubOnDateChange(pid,value){
   const {db,doc,updateDoc}=window._fb;
   try{
     if(!value){
-      await updateDoc(doc(db,'ig_schedule',post.igPublish.scheduleId),{status:'cancelado',updatedAt:Date.now()});
+      await updateDoc(doc(db,'publicacoes_ig',post.igPublish.scheduleId),{status:'cancelado',updatedAt:Date.now()});
       await igPubUpdatePost(pid,{'igPublish.status':'cancelado'});
       showToast('Data apagada: agendamento do Instagram cancelado','inf'); return;
     }
     const ms=new Date(value).getTime();
     if(Number.isNaN(ms)) return;
     if(ms<Date.now()+60000){ showToast('Atenção: a nova data já passou. O post será publicado na próxima rodada (até 5 min).','inf'); }
-    await updateDoc(doc(db,'ig_schedule',post.igPublish.scheduleId),{scheduledAt:ms,nextTryAt:0,updatedAt:Date.now()});
+    await updateDoc(doc(db,'publicacoes_ig',post.igPublish.scheduleId),{scheduledAt:ms,nextTryAt:0,updatedAt:Date.now()});
     await igPubUpdatePost(pid,{'igPublish.scheduledAt':ms});
     showToast(`Agendamento do Instagram movido para ${igPubFmtDate(ms)}`,'ok');
   }catch(e){ console.error('igPubOnDateChange',e); }
