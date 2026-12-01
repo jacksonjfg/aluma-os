@@ -87,12 +87,12 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
   import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, runTransaction, deleteField, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-  import { getStorage, ref, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+  import { getStorage, ref, uploadBytes, uploadBytesResumable, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
   import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js";
   const firebaseConfig = { apiKey:"AIzaSyDGzrCPsrV7b2JkX73wxBZpFKtNmDsnJHc", authDomain:"aluma-os.firebaseapp.com", projectId:"aluma-os", storageBucket:"aluma-os.firebasestorage.app", messagingSenderId:"912583832715", appId:"1:912583832715:web:b6a34c7efc4bbaec37908e" };
   const app = initializeApp(firebaseConfig);
   const storage = getStorage(app);
-  window._fb = { auth:getAuth(app), db:getFirestore(app), storage, functions:getFunctions(app,'southamerica-east1'), httpsCallable, signInWithEmailAndPassword, signOut, onAuthStateChanged, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, runTransaction, deleteField, limit, ref, uploadBytes, getDownloadURL, getBlob, deleteObject };
+  window._fb = { auth:getAuth(app), db:getFirestore(app), storage, functions:getFunctions(app,'southamerica-east1'), httpsCallable, signInWithEmailAndPassword, signOut, onAuthStateChanged, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, runTransaction, deleteField, limit, ref, uploadBytes, uploadBytesResumable, getDownloadURL, getBlob, deleteObject };
 </script>
 <style>
 .flatpickr-calendar{background:transparent;opacity:0;display:none;text-align:center;visibility:hidden;padding:0;-webkit-animation:none;animation:none;direction:ltr;border:0;font-size:14px;line-height:24px;border-radius:5px;position:absolute;width:307.875px;-webkit-box-sizing:border-box;box-sizing:border-box;-ms-touch-action:manipulation;touch-action:manipulation;background:#fff;-webkit-box-shadow:1px 0 0 #e6e6e6,-1px 0 0 #e6e6e6,0 1px 0 #e6e6e6,0 -1px 0 #e6e6e6,0 3px 13px rgba(0,0,0,0.08);box-shadow:1px 0 0 #e6e6e6,-1px 0 0 #e6e6e6,0 1px 0 #e6e6e6,0 -1px 0 #e6e6e6,0 3px 13px rgba(0,0,0,0.08)}.flatpickr-calendar.open,.flatpickr-calendar.inline{opacity:1;max-height:640px;visibility:visible}.flatpickr-calendar.open{display:inline-block;z-index:99999}.flatpickr-calendar.animate.open{-webkit-animation:fpFadeInDown 300ms cubic-bezier(.23,1,.32,1);animation:fpFadeInDown 300ms cubic-bezier(.23,1,.32,1)}.flatpickr-calendar.inline{display:block;position:relative;top:2px}.flatpickr-calendar.static{position:absolute;top:calc(100% + 2px)}.flatpickr-calendar.static.open{z-index:999;display:block}.flatpickr-calendar.multiMonth .flatpickr-days .dayContainer:nth-child(n+1) .flatpickr-day.inRange:nth-child(7n+7){-webkit-box-shadow:none !important;box-shadow:none !important}.flatpickr-calendar.multiMonth .flatpickr-days .dayContainer:nth-child(n+2) .flatpickr-day.inRange:nth-child(7n+1){-webkit-box-shadow:-2px 0 0 #e6e6e6,5px 0 0 #e6e6e6;box-shadow:-2px 0 0 #e6e6e6,5px 0 0 #e6e6e6}.flatpickr-calendar .hasWeeks .dayContainer,.flatpickr-calendar .hasTime .dayContainer{border-bottom:0;border-bottom-right-radius:0;border-bottom-left-radius:0}.flatpickr-calendar .hasWeeks .dayContainer{border-left:0}.flatpickr-calendar.hasTime .flatpickr-time{height:40px;border-top:1px solid #e6e6e6}.flatpickr-calendar.noCalendar.hasTime .flatpickr-time{height:auto}.flatpickr-calendar:before,.flatpickr-calendar:after{position:absolute;display:block;pointer-events:none;border:solid transparent;content:'';height:0;width:0;left:22px}.flatpickr-calendar.rightMost:before,.flatpickr-calendar.arrowRight:before,.flatpickr-calendar.rightMost:after,.flatpickr-calendar.arrowRight:after{left:auto;right:22px}.flatpickr-calendar.arrowCenter:before,.flatpickr-calendar.arrowCenter:after{left:50%;right:50%}.flatpickr-calendar:before{border-width:5px;margin:0 -5px}.flatpickr-calendar:after{border-width:4px;margin:0 -4px}.flatpickr-calendar.arrowTop:before,.flatpickr-calendar.arrowTop:after{bottom:100%}.flatpickr-calendar.arrowTop:before{border-bottom-color:#e6e6e6}.flatpickr-calendar.arrowTop:after{border-bottom-color:#fff}.flatpickr-calendar.arrowBottom:before,.flatpickr-calendar.arrowBottom:after{top:100%}.flatpickr-calendar.arrowBottom:before{border-top-color:#e6e6e6}.flatpickr-calendar.arrowBottom:after{border-top-color:#fff}.flatpickr-calendar:focus{outline:0}.flatpickr-wrapper{position:relative;display:inline-block}.flatpickr-months{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex}.flatpickr-months .flatpickr-month{background:transparent;color:rgba(0,0,0,0.9);fill:rgba(0,0,0,0.9);height:34px;line-height:1;text-align:center;position:relative;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;overflow:hidden;-webkit-box-flex:1;-webkit-flex:1;-ms-flex:1;flex:1}.flatpickr-months .flatpickr-prev-month,.flatpickr-months .flatpickr-next-month{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;text-decoration:none;cursor:pointer;position:absolute;top:0;height:34px;padding:10px;z-index:3;color:rgba(0,0,0,0.9);fill:rgba(0,0,0,0.9)}.flatpickr-months .flatpickr-prev-month.flatpickr-disabled,.flatpickr-months .flatpickr-next-month.flatpickr-disabled{display:none}.flatpickr-months .flatpickr-prev-month i,.flatpickr-months .flatpickr-next-month i{position:relative}.flatpickr-months .flatpickr-prev-month.flatpickr-prev-month,.flatpickr-months .flatpickr-next-month.flatpickr-prev-month{/*
@@ -2183,6 +2183,7 @@ async function renderClientDetail(){
       <button class="ptab ${clientTab==='reunioes'?'active':''}" onclick="swCT('reunioes')">🎥 Reuniões</button>
       <button class="ptab ${clientTab==='relatorio'?'active':''}" onclick="swCT('relatorio')">📊 Relatório</button>
       <button class="ptab ${clientTab==='metricas'?'active':''}" onclick="swCT('metricas')">📈 Métricas IG</button>
+      <button class="ptab ${clientTab==='agendador'?'active':''}" onclick="swCT('agendador')">🚀 Agendador</button>
       <div style="flex:1"></div>
       <button class="btn btn-s btn-sm" style="margin:4px 0" onclick="showEditClient()">✏️ Editar</button>
       ${canManagePacks()?'<button class="btn btn-p btn-sm" style="margin:4px 0" onclick="showNewPack()">+ Novo pack</button>':''}</div>
@@ -2195,7 +2196,7 @@ async function swCT(t){
     try{ await saveCurrentRichDraft(); }catch(err){ console.warn('swCT/saveCurrentRichDraft',err); }
   }
   clientTab=t;
-  document.querySelectorAll('.ptab').forEach(el=>{ const m={packs:'Publicações',cal:'Calendário',macro:'Planejamento Macro',docs:'Documentos',reunioes:'Reuniões',relatorio:'Relatório',metricas:'Métricas'}; el.classList.toggle('active',el.textContent.trim().includes(m[t]||'__')); });
+  document.querySelectorAll('.ptab').forEach(el=>{ const m={packs:'Publicações',cal:'Calendário',macro:'Planejamento Macro',docs:'Documentos',reunioes:'Reuniões',relatorio:'Relatório',metricas:'Métricas',agendador:'Agendador'}; el.classList.toggle('active',el.textContent.trim().includes(m[t]||'__')); });
   await renderCT();
 }
 async function renderCT(){
@@ -2205,6 +2206,7 @@ async function renderCT(){
   else if(clientTab==='macro') await renderMacroPlanning(el);
   else if(clientTab==='relatorio') await renderRelatorio(el);
   else if(clientTab==='metricas') await renderMetricas(el);
+  else if(clientTab==='agendador') await renderIgAgendador(el);
   else if(clientTab==='reunioes') await renderReunioes(el);
   else await renderDocsInto(el);
 }
@@ -4663,6 +4665,7 @@ function renderPF(post){
 
     <div id="post-last-edit-${post.id}" class="post-last-edit">${buildEditMeta(post.lastEdit)||''}</div>
     ${renderPostFinalGallery(post)}
+    ${typeof renderIgPublishSection==='function'?renderIgPublishSection(post):''}
     ${renderPostVisualGallery(post)}
 
     <div class="fsect">Campos</div>
@@ -4927,6 +4930,7 @@ async function spfDirect(pid,field,value,options={}){
   posts[pid].lastEdit={by:currentUserData?.name||currentUser?.email||'Equipe',at:Date.now(),fields:[field]};
 
   await updateDoc(doc(db,'posts',pid),payload);
+  if(field==='postDate'&&typeof igPubOnDateChange==='function') igPubOnDateChange(pid,value);
   const editLabel=document.getElementById('post-last-edit-'+pid);if(editLabel)editLabel.innerHTML=buildEditMeta(posts[pid].lastEdit);
 }
 
@@ -11484,12 +11488,469 @@ startDateEnhancement();
   if (!('serviceWorker' in navigator)) return;
   if (!['http:', 'https:'].includes(window.location.protocol)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js?v=62').then(function(reg){ reg.update(); }).catch(function(err){
+    navigator.serviceWorker.register('./sw.js?v=63').then(function(reg){ reg.update(); }).catch(function(err){
       console.warn('Service worker registration failed:', err);
     });
   });
 })();
 </script>
+<style id="igp-styles">
+.igp-card{margin:14px 0 18px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(132,131,255,.08),rgba(244,114,182,.05));padding:14px 16px}
+.igp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.igp-title{font-size:14px;font-weight:850;color:var(--text)}
+.igp-pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.igp-pill.none{background:var(--bg3);color:var(--text3);border-color:var(--border)}
+.igp-pill.ag{background:rgba(129,140,248,.16);color:#a5b4fc;border-color:rgba(129,140,248,.35)}
+.igp-pill.pr{background:rgba(250,204,21,.14);color:#facc15;border-color:rgba(250,204,21,.35)}
+.igp-pill.ok{background:rgba(74,222,128,.14);color:#4ade80;border-color:rgba(74,222,128,.35)}
+.igp-pill.er{background:rgba(255,82,82,.14);color:#ff7b7b;border-color:rgba(255,82,82,.35)}
+.igp-pill.cn{background:var(--bg3);color:var(--text3);border-color:var(--border)}
+.igp-acc{font-size:12px;color:var(--text3);margin-left:auto}
+.igp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.igp-chip{font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:4px 9px;color:var(--text2)}
+.igp-chip b{color:var(--text)}
+.igp-check{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.igp-check li{font-size:12.5px;color:var(--text2);display:flex;gap:7px;align-items:flex-start}
+.igp-check li.bad{color:#ff8a8a}
+.igp-check li.warn{color:#facc15}
+.igp-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.igp-note{font-size:11.5px;color:var(--text3);margin-top:8px;line-height:1.45}
+.igp-error{font-size:12.5px;color:#ffb4b4;background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.3);border-radius:9px;padding:8px 10px;margin-bottom:10px}
+.igp-ok{font-size:13px;color:var(--text);margin-bottom:8px}
+.igp-video{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg3);border:1px dashed var(--border2);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;color:var(--text2)}
+.igp-video video{width:64px;height:112px;object-fit:cover;border-radius:8px;background:#000}
+.igp-bar{height:6px;border-radius:6px;background:var(--bg4);overflow:hidden;flex:1;min-width:120px}
+.igp-bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.igp-tab{padding:18px 20px;overflow:auto;flex:1}
+.igp-tab h2{font-size:22px;font-weight:900;color:var(--text);margin:0}
+.igp-group{margin-top:18px}
+.igp-group h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:0 0 8px;font-weight:800}
+.igp-row{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:7px}
+.igp-thumb{width:46px;height:56px;border-radius:8px;object-fit:cover;background:var(--bg4);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.igp-row-main{flex:1;min-width:0}
+.igp-row-title{font-size:13.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igp-row-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.igp-row-err{font-size:12px;color:#ff8a8a;margin-top:3px}
+.igp-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.igp-empty{font-size:13px;color:var(--text3);padding:12px 2px}
+.igp-cal-badge{font-size:10px;margin-left:4px}
+</style>
+<script>
+// ===== PUBLICAÇÃO DIRETA NO INSTAGRAM (Agendador Aluma) =====
+// Os agendamentos ficam na coleção ig_schedule. A Cloud Function
+// publicarAgendadosInstagram roda a cada 5 min e publica o que venceu.
+// O resumo do status fica dentro do post, em post.igPublish.
+const IG_PUB_STATUS={
+  agendado:{label:'Agendado',cls:'ag'},
+  processando:{label:'Publicando…',cls:'pr'},
+  publicado:{label:'Publicado',cls:'ok'},
+  erro:{label:'Erro',cls:'er'},
+  cancelado:{label:'Cancelado',cls:'cn'}
+};
+const IG_PUB_KIND_LABEL={IMAGE:'Post único',CAROUSEL:'Carrossel',REELS:'Reels',STORIES:'Stories'};
+let _igPubCache={};
+let _igPubAccounts={};
+let _igPubBusy={};
+let _igPubUpload={};
+
+function igPubPost(pid){ return (typeof posts!=='undefined'&&posts&&posts[pid])||_igPubCache[pid]||null; }
+function igPubClient(post){ return (typeof clients!=='undefined'&&clients&&clients[post?.clientId||currentClientId])||{}; }
+function igPubIgId(post){ const c=igPubClient(post); return c.instagramId||(typeof CLIENT_INSTAGRAM_MAP!=='undefined'?CLIENT_INSTAGRAM_MAP[c.name]:'')||''; }
+function igPubIsPdf(f){ return f?.type==='application/pdf'||/\.pdf(?:$|[?#])/i.test(f?.name||f?.url||''); }
+function igPubImages(post){ return (post?.finalFiles||[]).filter(f=>!igPubIsPdf(f)&&(f.url||f.data)); }
+function igPubKind(post){
+  const f=String(post?.format||'').toLowerCase();
+  if(f==='reels'||f==='tiktok') return 'REELS';
+  if(f==='stories') return 'STORIES';
+  if(f==='linkedin') return 'NONE';
+  return igPubImages(post).length>1?'CAROUSEL':'IMAGE';
+}
+function igPubDateMs(post){ if(!post?.postDate) return 0; const t=new Date(post.postDate).getTime(); return Number.isNaN(t)?0:t; }
+function igPubFmtDate(ms){ return ms?new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.',''):'—'; }
+function igPubState(post){ const s=post?.igPublish?.status; return s&&IG_PUB_STATUS[s]?s:''; }
+function igPubActive(post){ return ['agendado','processando'].includes(igPubState(post)); }
+
+function igPubChecklist(post,{forNow=false}={}){
+  const items=[]; const add=(ok,label,level='bad')=>items.push({ok,label,level:ok?'ok':level});
+  const kind=igPubKind(post);
+  const imgs=igPubImages(post);
+  if(kind==='NONE'){ add(false,'LinkedIn não é publicado pelo Instagram.'); return {items,ready:false,kind}; }
+  add(!!igPubIgId(post),'Instagram Business ID do cliente configurado');
+  if(kind==='REELS') add(!!post.igVideo?.url,'Vídeo do Reels enviado (MP4)');
+  else if(kind==='CAROUSEL') add(imgs.length>=2&&imgs.length<=10,`Carrossel com ${imgs.length} arquivo(s) final(is) (precisa de 2 a 10)`);
+  else if(kind==='STORIES') add(imgs.length+(post.igVideo?.url?1:0)>=1&&imgs.length<=10,`${imgs.length+(post.igVideo?.url?1:0)} story(s) nos arquivos finais`);
+  else add(imgs.length===1,imgs.length?'1 imagem final':'Falta a imagem nos Arquivos finais');
+  if(!forNow){
+    const ms=igPubDateMs(post);
+    add(!!ms,'Data e hora definidas no campo "Data e hora"');
+    if(ms) add(ms>Date.now()+60000,'Data e hora no futuro');
+  }
+  const cap=String(post.caption||'');
+  if(kind!=='STORIES'){
+    add(cap.length<=2200,`Legenda com ${cap.length}/2.200 caracteres`);
+    if(!cap.trim()) items.push({ok:false,label:'Legenda vazia (vai publicar sem legenda)',level:'warn'});
+    const tags=(cap.match(/#[\p{L}\p{N}_]+/gu)||[]).length;
+    if(tags>30) add(false,`${tags} hashtags (o Instagram aceita até 30)`);
+  }
+  const ready=items.every(i=>i.ok||i.level==='warn');
+  return {items,ready,kind};
+}
+
+function renderIgPublishSection(post){
+  if(!post) return '';
+  const pid=post.id;
+  const kind=igPubKind(post);
+  if(kind==='NONE') return '';
+  const st=igPubState(post);
+  const ip=post.igPublish||{};
+  const pill=st?`<span class="igp-pill ${IG_PUB_STATUS[st].cls}">${IG_PUB_STATUS[st].label}</span>`:'<span class="igp-pill none">Não agendado</span>';
+  const igId=igPubIgId(post);
+  const acc=_igPubAccounts[igId];
+  const accHtml=acc?.username?`@${escHtml(acc.username)}`:(igId?'':'sem conta vinculada');
+  const busy=_igPubBusy[pid];
+  let body='';
+  if(st==='publicado'){
+    body=`<div class="igp-ok">✅ Publicado em ${igPubFmtDate(ip.publishedAt)}${ip.permalink?` · <a href="${escHtml(ip.permalink)}" target="_blank" rel="noopener" style="color:var(--accent)">Ver no Instagram ↗</a>`:''}</div>
+      <div class="igp-actions"><button class="btn btn-s btn-sm" onclick="igPubSchedule('${pid}',true,true)">Publicar de novo</button></div>`;
+  } else {
+    const {items,ready}=igPubChecklist(post);
+    const nowCheck=igPubChecklist(post,{forNow:true});
+    const imgs=igPubImages(post);
+    const ms=igPubDateMs(post);
+    const chips=[
+      `<span class="igp-chip">Formato: <b>${IG_PUB_KIND_LABEL[kind]}</b></span>`,
+      kind!=='REELS'?`<span class="igp-chip">Arquivos: <b>${imgs.length}</b></span>`:'',
+      `<span class="igp-chip">Quando: <b>${st==='agendado'?igPubFmtDate(ip.scheduledAt):igPubFmtDate(ms)}</b></span>`
+    ].join('');
+    const err=(st==='erro'||ip.error)&&ip.error?`<div class="igp-error">⚠️ ${escHtml(ip.error)}</div>`:'';
+    const upl=_igPubUpload[pid];
+    const videoBox=(kind==='REELS'||kind==='STORIES')?`<div class="igp-video">
+        ${post.igVideo?.url?`<video src="${escHtml(post.igVideo.url)}" muted preload="metadata"></video><div style="flex:1;min-width:140px"><b style="color:var(--text)">${escHtml(post.igVideo.name||'video.mp4')}</b><br>${post.igVideo.size?(post.igVideo.size/1048576).toFixed(1)+' MB':''}</div>`:`<div style="flex:1;min-width:160px">${kind==='REELS'?'Envie o vídeo final do Reels (MP4, 9:16, até 15 min).':'Opcional: um vídeo para publicar como story.'}</div>`}
+        ${upl!=null?`<div class="igp-bar"><i style="width:${upl}%"></i></div><span>${upl}%</span>`:`<label class="btn btn-s btn-sm" style="cursor:pointer">${post.igVideo?.url?'Trocar vídeo':'Enviar vídeo'}<input type="file" accept="video/mp4,video/quicktime" hidden onchange="igPubUploadVideo('${pid}',this.files[0]);this.value=''"></label>${post.igVideo?.url?`<button class="btn btn-s btn-sm" onclick="igPubRemoveVideo('${pid}')">Remover</button>`:''}`}
+      </div>${kind==='REELS'&&imgs.length?`<label style="display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--text2);margin:-2px 0 10px;cursor:pointer"><input type="checkbox" ${post.igCoverFromFinal?'checked':''} onchange="igPubSetField('${pid}','igCoverFromFinal',this.checked)"> Usar a 1ª imagem dos Arquivos finais como capa do Reels</label>`:''}`:'';
+    const list=st==='agendado'||st==='processando'?'':`<ul class="igp-check">${items.map(i=>`<li class="${i.level}">${i.ok?'✓':(i.level==='warn'?'!':'✕')} ${escHtml(i.label)}</li>`).join('')}</ul>`;
+    let actions='';
+    if(busy){
+      actions=`<span style="font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:8px"><span class="spinner" style="width:14px;height:14px"></span>${escHtml(busy)}</span>`;
+    } else if(st==='agendado'){
+      actions=`<button class="btn btn-p btn-sm" onclick="igPubNow('${pid}')">Publicar agora</button><button class="btn btn-s btn-sm" onclick="igPubSchedule('${pid}',false,true)">Reenviar mídia</button><button class="btn btn-d btn-sm" onclick="igPubCancel('${pid}')">Cancelar agendamento</button>`;
+    } else if(st==='processando'){
+      actions=`<span style="font-size:12.5px;color:var(--text2)">O Instagram está processando a mídia. Isso pode levar alguns minutos em vídeos.</span>`;
+    } else {
+      actions=`<button class="btn btn-p btn-sm" ${ready?'':'disabled title="Resolva os itens marcados com ✕"'} onclick="igPubSchedule('${pid}',false)">📅 Agendar ${ms?'para '+igPubFmtDate(ms):''}</button><button class="btn btn-s btn-sm" ${nowCheck.ready?'':'disabled'} onclick="igPubSchedule('${pid}',true)">Publicar agora</button>`;
+    }
+    body=`${err}<div class="igp-chips">${chips}</div>${videoBox}${list}<div class="igp-actions">${actions}${igId?`<button class="btn btn-s btn-sm" style="margin-left:auto" onclick="igPubTestAccount('${pid}')">Testar conexão</button>`:''}</div>
+    <div class="igp-note">A legenda publicada é sempre a versão mais recente deste post. Se mudar a "Data e hora", o agendamento acompanha. As imagens são enviadas na ordem dos Arquivos finais.</div>`;
+  }
+  return `<section class="igp-card" id="igp-${pid}"><div class="igp-head"><span class="igp-title">📲 Publicação no Instagram</span>${pill}<span class="igp-acc" id="igp-acc-${pid}">${accHtml}</span></div>${body}</section>`;
+}
+
+function igPubRefresh(pid){
+  const el=document.getElementById('igp-'+pid);
+  const post=igPubPost(pid);
+  if(el&&post){ const tmp=document.createElement('div'); tmp.innerHTML=renderIgPublishSection(post); if(tmp.firstElementChild) el.replaceWith(tmp.firstElementChild); }
+  const tab=document.getElementById('igp-tab');
+  if(tab && typeof clientTab!=='undefined' && clientTab==='agendador') igPubRenderTabList();
+}
+
+async function igPubUpdatePost(pid,payload){
+  const {db,doc,updateDoc}=window._fb;
+  const post=igPubPost(pid);
+  if(post){ Object.entries(payload).forEach(([k,v])=>{ if(k.includes('.')){ const [a,b]=k.split('.'); post[a]=post[a]||{}; post[a][b]=v; } else post[k]=v; }); }
+  await updateDoc(doc(db,'posts',pid),{...payload,updatedAt:Date.now()});
+}
+
+async function igPubSetField(pid,field,value){
+  try{ await igPubUpdatePost(pid,{[field]:value}); }catch(e){ console.error(e); showToast('Não consegui salvar','err'); }
+}
+
+// ---------- vídeo do Reels ----------
+async function igPubUploadVideo(pid,file){
+  if(!file) return;
+  if(!/^video\/(mp4|quicktime)$/i.test(file.type)&&!/\.(mp4|mov)$/i.test(file.name)){ showToast('Envie um vídeo MP4 ou MOV','err'); return; }
+  if(file.size>1024*1048576){ showToast('O vídeo passa de 1 GB, o limite do Instagram','err'); return; }
+  const {storage,ref,getDownloadURL,uploadBytesResumable,uploadBytes}=window._fb;
+  const path=`ig-publish/${pid}/video-${Date.now()}.${/\.mov$/i.test(file.name)?'mov':'mp4'}`;
+  const r=ref(storage,path);
+  _igPubUpload[pid]=0; igPubRefresh(pid);
+  try{
+    if(uploadBytesResumable){
+      await new Promise((resolve,reject)=>{
+        const task=uploadBytesResumable(r,file,{contentType:file.type||'video/mp4'});
+        let last=0;
+        task.on('state_changed',s=>{ const p=Math.round(s.bytesTransferred/s.totalBytes*100); if(p!==last){ last=p; _igPubUpload[pid]=p; const bar=document.querySelector('#igp-'+pid+' .igp-bar>i'); if(bar){ bar.style.width=p+'%'; bar.parentElement.nextElementSibling.textContent=p+'%'; } } },reject,resolve);
+      });
+    } else await uploadBytes(r,file,{contentType:file.type||'video/mp4'});
+    const url=await getDownloadURL(r);
+    const old=igPubPost(pid)?.igVideo;
+    await igPubUpdatePost(pid,{igVideo:{url,path,name:file.name,size:file.size,type:file.type||'video/mp4',at:Date.now()}});
+    if(old?.path){ try{ await window._fb.deleteObject(ref(storage,old.path)); }catch(_){} }
+    showToast('Vídeo enviado!','ok');
+  }catch(e){ console.error('igPubUploadVideo',e); showToast('Falha ao enviar o vídeo','err'); }
+  delete _igPubUpload[pid]; igPubRefresh(pid);
+}
+async function igPubRemoveVideo(pid){
+  const post=igPubPost(pid); if(!post?.igVideo) return;
+  if(!confirm('Remover o vídeo deste post?')) return;
+  const {storage,ref,deleteObject,deleteField}=window._fb;
+  try{ if(post.igVideo.path) await deleteObject(ref(storage,post.igVideo.path)); }catch(_){}
+  const {db,doc,updateDoc}=window._fb;
+  await updateDoc(doc(db,'posts',pid),{igVideo:deleteField(),updatedAt:Date.now()});
+  delete post.igVideo; igPubRefresh(pid);
+}
+
+// ---------- preparo das imagens (JPEG, proporção, tamanho) ----------
+async function igPubLoadBitmap(blob){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(blob); }catch(_){} }
+  return await new Promise((res,rej)=>{ const u=URL.createObjectURL(blob); const im=new Image(); im.onload=()=>{ res(im); }; im.onerror=rej; im.src=u; });
+}
+async function igPubPrepareImage(pid,file,i,kind){
+  const blob=await finalFileBlob(file);
+  const bmp=await igPubLoadBitmap(blob);
+  const w=bmp.width,h=bmp.height,ratio=w/h;
+  if(kind!=='STORIES'&&(ratio<0.79||ratio>1.92)) throw new Error(`O arquivo ${i+1} tem proporção ${w}x${h}. O feed aceita de 4:5 (1080x1350) até 1.91:1.`);
+  const isJpeg=/jpe?g/i.test(blob.type)||(!blob.type&&/\.jpe?g(?:$|[?#])/i.test(file.name||''));
+  const okUrl=/^https:\/\//i.test(file.url||'');
+  if(isJpeg&&okUrl&&blob.size<=8*1048576&&w<=1440) return file.url;
+  // converte para JPEG (Instagram só aceita JPEG) e limita a 1440px de largura
+  const scale=Math.min(1,1440/w);
+  const cv=document.createElement('canvas'); cv.width=Math.round(w*scale); cv.height=Math.round(h*scale);
+  const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.drawImage(bmp,0,0,cv.width,cv.height);
+  let q=0.92, out;
+  do{ out=await new Promise(r=>cv.toBlob(r,'image/jpeg',q)); q-=0.07; }while(out&&out.size>8*1048576&&q>0.5);
+  const {storage,ref,uploadBytes,getDownloadURL}=window._fb;
+  const r=ref(storage,`ig-publish/${pid}/${Date.now()}-${String(i+1).padStart(2,'0')}.jpg`);
+  await uploadBytes(r,out,{contentType:'image/jpeg'});
+  return await getDownloadURL(r);
+}
+
+// ---------- agendar / publicar ----------
+async function igPubSchedule(pid,now=false,force=false){
+  if(_igPubBusy[pid]) return;
+  if(typeof saveCurrentRichDraft==='function'&&currentPostId===pid){ try{ await saveCurrentRichDraft(); }catch(_){} }
+  const post=igPubPost(pid); if(!post){ showToast('Post não encontrado','err'); return; }
+  const {ready,kind}=igPubChecklist(post,{forNow:now});
+  if(!ready){ showToast('Resolva os itens marcados antes de agendar','err'); igPubRefresh(pid); return; }
+  const ms=now?Date.now():igPubDateMs(post);
+  const client=igPubClient(post);
+  if(now&&!confirm(`Publicar agora no Instagram de ${client.name||'cliente'}?\n\n"${post.title||'Post'}" vai ao ar em seguida.`)) return;
+  if(force&&!now&&igPubState(post)==='publicado'&&!confirm('Este post já foi publicado. Agendar de novo vai criar uma nova publicação. Continuar?')) return;
+  _igPubBusy[pid]='Preparando as mídias…'; igPubRefresh(pid);
+  try{
+    const {db,doc,addDoc,collection,updateDoc,getDoc}=window._fb;
+    // 1. mídias
+    const media=[];
+    const imgs=igPubImages(post);
+    if(kind!=='REELS'){
+      for(let i=0;i<imgs.length;i++){
+        _igPubBusy[pid]=`Preparando imagem ${i+1} de ${imgs.length}…`; igPubRefresh(pid);
+        media.push({type:'IMAGE',url:await igPubPrepareImage(pid,imgs[i],i,kind)});
+      }
+    }
+    if((kind==='REELS'||kind==='STORIES')&&post.igVideo?.url) media.push({type:'VIDEO',url:post.igVideo.url});
+    let coverUrl='';
+    if(kind==='REELS'&&post.igCoverFromFinal&&imgs[0]) coverUrl=await igPubPrepareImage(pid,imgs[0],0,'STORIES');
+    // 2. cancela o agendamento anterior, se houver
+    const oldId=post.igPublish?.scheduleId;
+    if(oldId&&['agendado','erro'].includes(igPubState(post))){
+      try{ const old=await getDoc(doc(db,'ig_schedule',oldId)); if(old.exists()&&old.data().status==='processando'){ throw new Error('Esse post está sendo publicado agora. Aguarde terminar.'); }
+        await updateDoc(doc(db,'ig_schedule',oldId),{status:'cancelado',updatedAt:Date.now()}); }catch(e){ if(/publicado agora/.test(e.message)) throw e; }
+    }
+    // 3. cria o agendamento
+    _igPubBusy[pid]='Salvando agendamento…'; igPubRefresh(pid);
+    const who=currentUserData?.name||currentUser?.email||'Equipe';
+    const job={
+      postId:pid, packId:post.packId||'', clientId:post.clientId||currentClientId, clientName:client.name||'',
+      igUserId:igPubIgId(post), kind, media, coverUrl, shareToFeed:true,
+      caption:String(post.caption||''), useLiveCaption:true, title:post.title||'',
+      scheduledAt:ms, status:'agendado', attempts:0, createdAt:Date.now(), createdBy:who, updatedAt:Date.now()
+    };
+    const refDoc=await addDoc(collection(db,'ig_schedule'),job);
+    const payload={igPublish:{scheduleId:refDoc.id,status:'agendado',scheduledAt:ms,kind,mediaCount:media.length,by:who,at:Date.now(),error:''}};
+    if(!['agendamento','concluido'].includes(post.status)){
+      if(typeof spfDirect==='function'&&posts?.[pid]) await spfDirect(pid,'status','agendamento');
+      else payload.status='agendamento';
+    }
+    await igPubUpdatePost(pid,payload);
+    if(now){
+      delete _igPubBusy[pid];
+      await igPubRunNow(pid,refDoc.id);
+    } else {
+      showToast(`Agendado para ${igPubFmtDate(ms)} ✨`,'ok');
+    }
+  }catch(e){
+    console.error('igPubSchedule',e);
+    showToast(e.message||'Não consegui agendar','err');
+  }
+  delete _igPubBusy[pid];
+  igPubRefresh(pid);
+  if(typeof renderPostsList==='function'&&posts?.[pid]) renderPostsList();
+}
+
+async function igPubNow(pid){
+  const post=igPubPost(pid); if(!post?.igPublish?.scheduleId) return;
+  if(!confirm('Publicar agora no Instagram, sem esperar o horário agendado?')) return;
+  await igPubRunNow(pid,post.igPublish.scheduleId);
+}
+async function igPubRunNow(pid,scheduleId){
+  _igPubBusy[pid]='Publicando no Instagram… (vídeos podem levar alguns minutos)'; igPubRefresh(pid);
+  try{
+    const {functions,httpsCallable}=window._fb;
+    const call=httpsCallable(functions,'publicarInstagramAgora',{timeout:310000});
+    const res=await call({scheduleId});
+    const r=res?.data||{};
+    if(r.published) showToast('Publicado no Instagram! 🎉','ok');
+    else if(r.processing) showToast('O Instagram ainda está processando. Publica sozinho em alguns minutos.','inf');
+    else if(r.error) showToast(r.error,'err');
+  }catch(e){
+    console.error('igPubRunNow',e);
+    showToast(e.message?.includes('not-found')||e.code==='functions/not-found'?'A função de publicação ainda não foi instalada no Firebase':(e.message||'Falha ao publicar'),'err');
+  }
+  delete _igPubBusy[pid]; igPubRefresh(pid);
+}
+
+async function igPubCancel(pid){
+  const post=igPubPost(pid); const id=post?.igPublish?.scheduleId; if(!id) return;
+  if(!confirm('Cancelar o agendamento deste post no Instagram?')) return;
+  try{
+    const {db,doc,getDoc,updateDoc}=window._fb;
+    const s=await getDoc(doc(db,'ig_schedule',id));
+    if(s.exists()&&s.data().status==='processando'){ showToast('Já está publicando, não dá mais para cancelar','err'); return; }
+    if(s.exists()) await updateDoc(doc(db,'ig_schedule',id),{status:'cancelado',updatedAt:Date.now()});
+    await igPubUpdatePost(pid,{'igPublish.status':'cancelado','igPublish.error':''});
+    showToast('Agendamento cancelado','inf');
+  }catch(e){ console.error(e); showToast('Não consegui cancelar','err'); }
+  igPubRefresh(pid);
+}
+
+// chamado pelo spfDirect quando a "Data e hora" do post muda
+async function igPubOnDateChange(pid,value){
+  const post=igPubPost(pid);
+  if(!post||igPubState(post)!=='agendado'||!post.igPublish?.scheduleId) return;
+  const {db,doc,updateDoc}=window._fb;
+  try{
+    if(!value){
+      await updateDoc(doc(db,'ig_schedule',post.igPublish.scheduleId),{status:'cancelado',updatedAt:Date.now()});
+      await igPubUpdatePost(pid,{'igPublish.status':'cancelado'});
+      showToast('Data apagada: agendamento do Instagram cancelado','inf'); return;
+    }
+    const ms=new Date(value).getTime();
+    if(Number.isNaN(ms)) return;
+    if(ms<Date.now()+60000){ showToast('Atenção: a nova data já passou. O post será publicado na próxima rodada (até 5 min).','inf'); }
+    await updateDoc(doc(db,'ig_schedule',post.igPublish.scheduleId),{scheduledAt:ms,nextTryAt:0,updatedAt:Date.now()});
+    await igPubUpdatePost(pid,{'igPublish.scheduledAt':ms});
+    showToast(`Agendamento do Instagram movido para ${igPubFmtDate(ms)}`,'ok');
+  }catch(e){ console.error('igPubOnDateChange',e); }
+}
+
+async function igPubTestAccount(pid){
+  const post=igPubPost(pid); const igId=igPubIgId(post);
+  if(!igId){ showToast('Cliente sem Instagram Business ID','err'); return; }
+  const el=document.getElementById('igp-acc-'+pid); if(el) el.textContent='testando…';
+  try{
+    const {functions,httpsCallable}=window._fb;
+    const res=await httpsCallable(functions,'testarContaInstagram',{timeout:30000})({igUserId:igId,clientId:post.clientId||currentClientId});
+    const r=res?.data||{};
+    if(r.ok){
+      _igPubAccounts[igId]=r;
+      const q=r.quota&&!r.quota.error?` · ${r.quota.used}/${r.quota.total} posts nas últimas 24h`:'';
+      if(el) el.textContent=`@${r.username}${q}`;
+      showToast(`Conectado em @${r.username}`,'ok');
+    } else { if(el) el.textContent='erro'; showToast(r.error||'Falha na conexão','err'); }
+  }catch(e){ if(el) el.textContent=''; showToast(e.code==='functions/not-found'?'A função de publicação ainda não foi instalada no Firebase':(e.message||'Falha'),'err'); }
+}
+
+// ---------- aba "Agendador" do cliente ----------
+async function renderIgAgendador(container){
+  container.setAttribute('style','flex:1;display:flex;flex-direction:column;min-height:0');
+  container.innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  const {db,collection,getDocs,query,where}=window._fb;
+  const snap=await getDocs(query(collection(db,'posts'),where('clientId','==',currentClientId)));
+  _igPubCache={};
+  snap.forEach(d=>{ _igPubCache[d.id]={id:d.id,...d.data()}; });
+  const client=clients[currentClientId]||{};
+  const igId=client.instagramId||CLIENT_INSTAGRAM_MAP[client.name]||'';
+  container.innerHTML=`<div class="igp-tab" id="igp-tab">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2>Agendador do Instagram</h2>
+      <span class="igp-chip" id="igp-tab-acc">${igId?'Conta: '+escHtml(_igPubAccounts[igId]?.username?'@'+_igPubAccounts[igId].username:igId):'⚠️ Cliente sem Instagram Business ID (edite o cliente)'}</span>
+      <span style="flex:1"></span>
+      ${igId?`<button class="btn btn-s btn-sm" onclick="igPubTestTab()">Testar conexão</button>`:''}
+      <button class="btn btn-s btn-sm" onclick="renderCT()">Atualizar</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--text3);margin-top:6px">Tudo que está em "Agendado" sai sozinho no horário, mesmo com o computador desligado. A checagem roda a cada 5 minutos.</div>
+    <div id="igp-tab-list"></div>
+  </div>`;
+  igPubRenderTabList();
+  igPubWatchTab();
+}
+async function igPubTestTab(){
+  const any=Object.values(_igPubCache)[0]||{clientId:currentClientId,id:'_'};
+  const el=document.getElementById('igp-tab-acc'); if(el) el.textContent='testando…';
+  const igId=igPubIgId(any);
+  try{
+    const {functions,httpsCallable}=window._fb;
+    const r=(await httpsCallable(functions,'testarContaInstagram',{timeout:30000})({igUserId:igId,clientId:currentClientId}))?.data||{};
+    if(r.ok){ _igPubAccounts[igId]=r; if(el) el.textContent=`✅ @${r.username}`+(r.quota&&!r.quota.error?` · ${r.quota.used}/${r.quota.total} posts em 24h`:''); }
+    else if(el) el.textContent='❌ '+(r.error||'falha');
+  }catch(e){ if(el) el.textContent='❌ '+(e.code==='functions/not-found'?'função não instalada no Firebase':e.message); }
+}
+function igPubRow(p){
+  const st=igPubState(p); const ip=p.igPublish||{};
+  const thumbSrc=igPubImages(p)[0]?.url||'';
+  const thumb=thumbSrc?`<img class="igp-thumb" loading="lazy" src="${escHtml(thumbSrc)}">`:`<div class="igp-thumb">${igPubKind(p)==='REELS'?'🎬':'🖼'}</div>`;
+  const when=st==='publicado'?'Publicado '+igPubFmtDate(ip.publishedAt):(st==='agendado'||st==='processando'?'Sai em '+igPubFmtDate(ip.scheduledAt):'Data: '+igPubFmtDate(igPubDateMs(p)));
+  const pill=st?`<span class="igp-pill ${IG_PUB_STATUS[st].cls}">${IG_PUB_STATUS[st].label}</span>`:'';
+  const chk=igPubChecklist(p);
+  const busy=_igPubBusy[p.id];
+  let actions=`<button class="btn btn-s btn-sm" onclick="igPubOpen('${p.id}')">Abrir</button>`;
+  if(busy) actions=`<span style="font-size:12px;color:var(--text2)">${escHtml(busy)}</span>`;
+  else if(st==='publicado'){ if(ip.permalink) actions+=`<a class="btn btn-s btn-sm" href="${escHtml(ip.permalink)}" target="_blank" rel="noopener">Ver ↗</a>`; }
+  else if(st==='agendado') actions+=`<button class="btn btn-d btn-sm" onclick="igPubCancel('${p.id}')">Cancelar</button>`;
+  else if(st!=='processando') actions+=chk.ready?`<button class="btn btn-p btn-sm" onclick="igPubSchedule('${p.id}',false)">Agendar</button>`:`<button class="btn btn-s btn-sm" disabled title="${escHtml(chk.items.filter(i=>!i.ok&&i.level!=='warn').map(i=>i.label).join(' · '))}">Falta ajustar</button>`;
+  const missing=!st||st==='cancelado'?chk.items.filter(i=>!i.ok&&i.level!=='warn').map(i=>i.label):[];
+  return `<div class="igp-row">${thumb}<div class="igp-row-main"><div class="igp-row-title">${escHtml(p.title||'Post')}</div><div class="igp-row-sub">${IG_PUB_KIND_LABEL[igPubKind(p)]||p.format||''} · ${when} ${pill}</div>${st==='erro'&&ip.error?`<div class="igp-row-err">⚠️ ${escHtml(ip.error)}</div>`:''}${missing.length?`<div class="igp-row-sub" style="color:#facc15">Falta: ${escHtml(missing.join(' · '))}</div>`:''}</div><div class="igp-row-actions">${actions}</div></div>`;
+}
+function igPubRenderTabList(){
+  const box=document.getElementById('igp-tab-list'); if(!box) return;
+  const all=Object.values(_igPubCache).filter(p=>igPubKind(p)!=='NONE'&&p.status!=='cancelado');
+  const now=Date.now();
+  const erro=all.filter(p=>igPubState(p)==='erro');
+  const fila=all.filter(p=>igPubActive(p)).sort((a,b)=>(a.igPublish.scheduledAt||0)-(b.igPublish.scheduledAt||0));
+  const prontos=all.filter(p=>!igPubActive(p)&&!['erro','publicado'].includes(igPubState(p))&&(p.status==='agendamento'||(['para_entregar','entregue'].includes(p.status)&&igPubDateMs(p)>now))).sort((a,b)=>igPubDateMs(a)-igPubDateMs(b));
+  const publicados=all.filter(p=>igPubState(p)==='publicado'&&(p.igPublish.publishedAt||0)>now-35*864e5).sort((a,b)=>(b.igPublish.publishedAt||0)-(a.igPublish.publishedAt||0));
+  const readyCount=prontos.filter(p=>igPubChecklist(p).ready).length;
+  const group=(title,list,empty,extra='')=>`<div class="igp-group"><h3>${title} (${list.length}) ${extra}</h3>${list.length?list.map(igPubRow).join(''):`<div class="igp-empty">${empty}</div>`}</div>`;
+  box.innerHTML=(erro.length?group('⚠️ Com erro',erro,''):'')
+    +group('📅 Na fila',fila,'Nada agendado ainda.')
+    +group('✅ Prontos para agendar',prontos,'Nenhum post em "Agendamento" sem horário marcado.',readyCount>1?`<button class="btn btn-p btn-sm" style="margin-left:8px;text-transform:none;letter-spacing:0" onclick="igPubScheduleAll()">Agendar os ${readyCount} prontos</button>`:'')
+    +group('🚀 Publicados (últimos 35 dias)',publicados,'Nenhuma publicação feita pelo Aluma OS ainda.');
+}
+async function igPubScheduleAll(){
+  const list=Object.values(_igPubCache).filter(p=>!igPubActive(p)&&!['erro','publicado'].includes(igPubState(p))&&igPubKind(p)!=='NONE'&&['agendamento','para_entregar','entregue'].includes(p.status)&&igPubChecklist(p).ready);
+  if(!list.length) return;
+  if(!confirm(`Agendar ${list.length} posts no Instagram, cada um na sua "Data e hora"?`)) return;
+  for(const p of list) await igPubSchedule(p.id,false);
+  igPubRenderTabList();
+}
+async function igPubOpen(pid){
+  const p=igPubPost(pid); if(!p?.packId){ showToast('Post sem pack','err'); return; }
+  await openPack(p.packId,pid);
+}
+// atualiza a aba Agendador quando o status muda (sem precisar recarregar)
+let _igPubTabUnsub=null;
+function igPubWatchTab(){
+  if(_igPubTabUnsub){ _igPubTabUnsub(); _igPubTabUnsub=null; }
+  if(typeof clientTab==='undefined'||clientTab!=='agendador') return;
+  const {db,collection,query,where,onSnapshot}=window._fb;
+  _igPubTabUnsub=onSnapshot(query(collection(db,'posts'),where('clientId','==',currentClientId)),snap=>{
+    if(clientTab!=='agendador'||!document.getElementById('igp-tab')){ _igPubTabUnsub&&_igPubTabUnsub(); _igPubTabUnsub=null; return; }
+    snap.forEach(d=>{ _igPubCache[d.id]={id:d.id,...d.data()}; });
+    igPubRenderTabList();
+  });
+}
+</script>
+
 </body>
 </html>
 
