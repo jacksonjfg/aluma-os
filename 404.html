@@ -252,6 +252,9 @@ h1,h2,h3,.bold-title{font-weight:700;letter-spacing:-.3px;}
 .salt{color:var(--salt);background:rgba(255,82,82,.12);}
 .sag{color:var(--sag);background:rgba(129,140,248,.12);}
 .scon{color:var(--scon);background:rgba(74,222,128,.12);}
+.sagd{color:#38bdf8;background:rgba(56,189,248,.12);}
+.spag{color:#a78bfa;background:rgba(167,139,250,.12);}
+.dagd{background:#38bdf8;}.dpag{background:#a78bfa;}
 .scan{color:var(--scan);background:rgba(239,68,68,.12);}
 .smat{color:var(--teal);background:rgba(45,212,191,.12);}
 .dp{background:var(--sp);}.dc{background:var(--sc);}.dd{background:var(--sd);}.dr{background:var(--sr);}
@@ -1361,6 +1364,7 @@ const PACK_STATUSES=[
   {id:'para_entregar',label:'Pra Entregar',cls:'pdf'},
   {id:'entregue',label:'Entregue',cls:'ent'},
   {id:'em_alteracoes',label:'Em Alterações',cls:'alt'},
+  {id:'para_agendar',label:'Para agendar',cls:'pag'},
   {id:'agendamento',label:'Agendamento',cls:'ag'},
   {id:'concluido',label:'Concluído',cls:'con'}
 ];
@@ -1372,8 +1376,9 @@ const POST_BASE_STATUSES=[
   {id:'para_entregar',label:'Pra Entregar',cls:'pdf'},
   {id:'entregue',label:'Entregue',cls:'ent'},
   {id:'em_alteracoes',label:'Em Alterações',cls:'alt'},
-  {id:'agendamento',label:'Agendamento',cls:'ag'},
-  {id:'concluido',label:'Concluído',cls:'con'},
+  {id:'agendamento',label:'Para agendar',cls:'ag'},
+  {id:'agendado',label:'Agendado',cls:'agd'},
+  {id:'concluido',label:'Publicado',cls:'con'},
   {id:'cancelado',label:'Cancelado',cls:'can'}
 ];
 const POST_REELS_EXTRA_STATUSES=[
@@ -1420,8 +1425,8 @@ function getPackStatusDef(status){
 function getPostStatuses(post){
   const fmt=(post?.format||'').toLowerCase();
   if(!['reels','tiktok'].includes(fmt)) return POST_BASE_STATUSES;
-  const beforeReview=POST_BASE_STATUSES.filter(s=>!['revisao','para_entregar','entregue','em_alteracoes','agendamento','concluido','cancelado'].includes(s.id));
-  const afterReview=POST_BASE_STATUSES.filter(s=>['revisao','para_entregar','entregue','em_alteracoes','agendamento','concluido','cancelado'].includes(s.id));
+  const beforeReview=POST_BASE_STATUSES.filter(s=>!['revisao','para_entregar','entregue','em_alteracoes','agendamento','agendado','concluido','cancelado'].includes(s.id));
+  const afterReview=POST_BASE_STATUSES.filter(s=>['revisao','para_entregar','entregue','em_alteracoes','agendamento','agendado','concluido','cancelado'].includes(s.id));
   return [...beforeReview,...POST_REELS_EXTRA_STATUSES,...afterReview];
 }
 function getPostStatusDef(status,post){
@@ -1891,7 +1896,7 @@ async function renderDashboard(){
   await renderDashData();
 }
 function deliverySummary(packsList,postsList){
-  const delivered=new Set(['entregue','em_alteracoes','agendamento','concluido']);
+  const delivered=new Set(['entregue','em_alteracoes','para_agendar','agendamento','agendado','concluido']);
   const eligible=postsList.filter(p=>p.status!=='cancelado');
   const done=eligible.filter(p=>delivered.has(p.status)).length;
   return {total:eligible.length,done,remaining:eligible.length-done,pct:eligible.length?Math.round(done/eligible.length*100):0,
@@ -2077,7 +2082,7 @@ function renderGlobalCard(pack, statusObj){
   const type = pack.type || 'Feed';
   const statusId = normalizePackStatusId(pack.status);
   const s = statusObj || getPackStatusDef(pack.status);
-  const statusColors = {planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',agendamento:'129,140,248',concluido:'74,222,128'};
+  const statusColors = {planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'167,139,250',agendamento:'129,140,248',agendado:'56,189,248',concluido:'74,222,128'};
   const rgb = statusColors[statusId] || '132,131,255';
   const solidBg = STATUS_SOLID[statusId] || '#8483ff';
   
@@ -2559,7 +2564,7 @@ function renderCard(pack){
   const type=pack.type||'Feed';
   const statusId=normalizePackStatusId(pack.status);
   const s=getPackStatusDef(pack.status);
-  const statusColors={planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',agendamento:'129,140,248',concluido:'74,222,128'};
+  const statusColors={planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'167,139,250',agendamento:'129,140,248',agendado:'56,189,248',concluido:'74,222,128'};
   const rgb=statusColors[statusId]||'132,131,255';
   const solidBg=STATUS_SOLID[statusId]||'#8483ff';
   
@@ -2626,7 +2631,7 @@ async function setPackMonth(id,m){
 }
 
 // STATUS DD
-const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',agendamento:'#818cf8',concluido:'#4ade80',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#818cf8'};
+const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',para_agendar:'#a78bfa',agendamento:'#818cf8',agendado:'#38bdf8',concluido:'#4ade80',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#818cf8'};
 const STATUS_TEXT={design:'#111',concluido:'#111',pdf:'#111',para_entregar:'#111'};
 function buildSDD(packId,status){
   const s=getPackStatusDef(status);
@@ -4906,7 +4911,7 @@ async function spfDirect(pid,field,value,options={}){
   if(field==='status'){
     const avStatus=audiovisualStatusForPostStatus(value);
     const hadAudiovisual=!!(posts[pid].statusAudiovisual||posts[pid].audiovisualEnteredAt);
-    const finishedByPostStatus=hadAudiovisual&&['para_entregar','agendamento','concluido'].includes(value);
+    const finishedByPostStatus=hadAudiovisual&&['para_entregar','agendamento','agendado','concluido'].includes(value);
     payload.statusAudiovisual=finishedByPostStatus?'finalizado':avStatus;
     posts[pid].statusAudiovisual=payload.statusAudiovisual;
     if(avStatus && !posts[pid].audiovisualEnteredAt){
@@ -5156,10 +5161,12 @@ function goCalendarToday(view){
   calDate=now;return renderCalGrid2();
 }
 async function renderClientCalInto(container){ container.setAttribute('style','flex:1;overflow:hidden;display:flex;flex-direction:column');
-  container.innerHTML=`<div class="calwrap"><div class="calnav"><button class="calnav-btn" onclick="changeCLC(-1)">‹</button><div class="calmtitle" id="clc-title"></div><button class="calnav-btn" onclick="changeCLC(1)" title="Próximo mês">›</button><button class="btn btn-s btn-sm calendar-today" onclick="goCalendarToday('client')">Hoje</button></div><div id="clc-grid"><div class="loading"><div class="spinner"></div></div></div></div>`;
+  container.innerHTML=`<div class="calwrap"><div class="calnav"><button class="calnav-btn" onclick="changeCLC(-1)">‹</button><div class="calmtitle" id="clc-title"></div><button class="calnav-btn" onclick="changeCLC(1)" title="Próximo mês">›</button><button class="btn btn-s btn-sm calendar-today" onclick="goCalendarToday('client')">Hoje</button>${typeof igCalToggleHtml==='function'?igCalToggleHtml():''}</div><div id="clc-grid"><div class="loading"><div class="spinner"></div></div></div></div>`;
   await renderCLCGrid();
 }
 async function renderCLCGrid(){
+  if(typeof _clcMode!=='undefined'&&_clcMode!=='lista'&&typeof igCalRenderPreview==='function') return igCalRenderPreview();
+  const g=document.getElementById('clc-grid'); if(g) g.removeAttribute('style');
   const {db,collection,getDocs,query,where}=window._fb;
   const yr=cliCalDate.getFullYear(),mo=cliCalDate.getMonth();
   const t=document.getElementById('clc-title'); if(t) t.textContent=`${MONTHS[mo]} ${yr}`;
@@ -5169,7 +5176,7 @@ async function renderCLCGrid(){
   const fil=all.filter(p=>{ if(!p.postDate) return false; const d=new Date(p.postDate); return d>=range.start&&d<=range.end; });
   buildCalGrid('clc-grid',yr,mo,fil,false);
 }
-function changeCLC(d){ cliCalDate.setDate(1); cliCalDate.setMonth(cliCalDate.getMonth()+d); renderCLCGrid(); }
+function changeCLC(d){ if(typeof _clcMode!=='undefined'&&_clcMode==='semana'){ cliCalDate=new Date(cliCalDate); cliCalDate.setDate(cliCalDate.getDate()+7*d); return renderCLCGrid(); } cliCalDate.setDate(1); cliCalDate.setMonth(cliCalDate.getMonth()+d); renderCLCGrid(); }
 
 // ===== GENERAL CALENDAR =====
 async function renderCalendario(container){
@@ -5291,6 +5298,7 @@ async function dropCalPost(e,dateStr,yr,mo){
   const {db,doc,updateDoc}=window._fb;
   p.postDate=newDate;
   await updateDoc(doc(db,'posts',p.id),{postDate:newDate});
+  if(typeof igPubOnDateChange==='function') await igPubOnDateChange(p.id,newDate);
   _calDragId=null;
   // Refresh current calendar
   if(document.getElementById('cal-grid')) renderCalGrid2();
@@ -5362,7 +5370,7 @@ function isAudiovisualVideoLike(post){
   return ['reels','tiktok'].includes(fmt) || !!post?.audiovisualLevel || !!post?.statusAudiovisual || !!post?.audiovisualEnteredAt || !!post?.audiovisualFinishedAt;
 }
 function isAudiovisualFinishedByPostStatus(post){
-  return !!post && ['agendamento','concluido'].includes(post.status) && isAudiovisualVideoLike(post);
+  return !!post && ['agendamento','agendado','concluido'].includes(post.status) && isAudiovisualVideoLike(post);
 }
 function audiovisualStatusId(post){
   if(isAudiovisualFinishedByPostStatus(post)) return 'finalizado';
@@ -8320,7 +8328,7 @@ async function buildRelatorio(container){
     // Stats
     const totalPosts = monthPosts.length;
     const donePosts = monthPosts.filter(p=>p.status==='concluido').length;
-    const entregues = monthPacks.filter(p=>['entregue','em_alteracoes','agendamento','concluido'].includes(p.status)).length;
+    const entregues = monthPacks.filter(p=>['entregue','em_alteracoes','para_agendar','agendamento','concluido'].includes(p.status)).length;
     const byFormat = {};
     monthPosts.forEach(p=>{ const f=p.format||'Outro'; byFormat[f]=(byFormat[f]||0)+1; });
 
@@ -8430,7 +8438,7 @@ async function exportRelatorio(){
 
   const today = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
   const done = monthPosts.filter(p=>p.status==='concluido').length;
-  const entregues = monthPacks.filter(p=>['entregue','em_alteracoes','agendamento','concluido'].includes(p.status)).length;
+  const entregues = monthPacks.filter(p=>['entregue','em_alteracoes','para_agendar','agendamento','concluido'].includes(p.status)).length;
 
   const html = `<html><head><meta charset="UTF-8"><style>
     body{font-family:Arial,sans-serif;max-width:800px;margin:0 auto;padding:32px;color:#111}
@@ -11488,7 +11496,7 @@ startDateEnhancement();
   if (!('serviceWorker' in navigator)) return;
   if (!['http:', 'https:'].includes(window.location.protocol)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js?v=63').then(function(reg){ reg.update(); }).catch(function(err){
+    navigator.serviceWorker.register('./sw.js?v=64').then(function(reg){ reg.update(); }).catch(function(err){
       console.warn('Service worker registration failed:', err);
     });
   });
@@ -11534,6 +11542,43 @@ startDateEnhancement();
 .igp-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .igp-empty{font-size:13px;color:var(--text3);padding:12px 2px}
 .igp-cal-badge{font-size:10px;margin-left:4px}
+.igc-toggle{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-left:8px}
+.igc-toggle button{background:transparent;border:0;color:var(--text2);font-size:12px;font-weight:700;padding:6px 11px;cursor:pointer}
+.igc-toggle button.on{background:var(--accent);color:#14101c}
+.igc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:4px 2px 18px;overflow:auto;flex:1;min-height:0}
+.igc-dh{font-size:12px;font-weight:800;color:var(--text3);text-align:center;padding:4px 0;text-transform:lowercase}
+.igc-dh b{display:inline-block;margin-left:4px;color:var(--text);background:var(--bg3);border-radius:6px;padding:1px 6px}
+.igc-dh.today b{background:var(--accent);color:#14101c}
+.igc-day{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:8px;min-height:160px;transition:background .15s}
+.igc-week .igc-day{min-height:62vh}
+.igc-day.other{opacity:.45}
+.igc-day.over{background:var(--ag);border-color:var(--accent)}
+.igc-dnum{font-size:11.5px;font-weight:800;color:var(--text3)}
+.igc-day.today .igc-dnum{color:var(--accent)}
+.igc-card{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:6px;cursor:grab;display:flex;flex-direction:column;gap:6px;transition:transform .12s,box-shadow .12s}
+.igc-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.igc-card:active{cursor:grabbing}
+.igc-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--text2)}
+.igc-net{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex-shrink:0}
+.igc-net.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af)}
+.igc-net.tt{background:#111;border:1px solid #333}
+.igc-net.li{background:#0a66c2}
+.igc-thumb{position:relative;width:100%;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--bg4)}
+.igc-thumb img,.igc-thumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.igc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:11.5px;font-weight:700;color:var(--text3);line-height:1.3}
+.igc-badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px}
+.igc-count{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px}
+.igc-title{font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.igc-foot{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.igc-pill{font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.igc-manual{font-size:10px;font-weight:800;color:#facc15}
+.igc-month .igc-card{padding:4px;gap:4px}
+.igc-month .igc-title{font-size:10.5px}
+.igc-month .igc-top{font-size:10px}
+.igc-month .igc-net{width:16px;height:16px;font-size:9px}
+.igt-banner{position:fixed;left:16px;bottom:16px;z-index:9999;max-width:420px;background:#2a1418;border:1px solid rgba(255,82,82,.5);color:#ffd0d0;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.igt-banner.warn{background:#2a2410;border-color:rgba(250,204,21,.5);color:#fde68a}
+.igt-banner button{float:right;background:transparent;border:0;color:inherit;font-size:16px;cursor:pointer;margin:-4px -4px 0 8px}
 </style>
 <script>
 // ===== PUBLICAÇÃO DIRETA NO INSTAGRAM (Agendador Aluma) =====
@@ -11553,7 +11598,7 @@ let _igPubAccounts={};
 let _igPubBusy={};
 let _igPubUpload={};
 
-function igPubPost(pid){ return (typeof posts!=='undefined'&&posts&&posts[pid])||_igPubCache[pid]||null; }
+function igPubPost(pid){ return (typeof posts!=='undefined'&&posts&&posts[pid])||_igPubCache[pid]||(window._calP&&window._calP[pid])||null; }
 function igPubClient(post){ return (typeof clients!=='undefined'&&clients&&clients[post?.clientId||currentClientId])||{}; }
 function igPubIgId(post){ const c=igPubClient(post); return c.instagramId||(typeof CLIENT_INSTAGRAM_MAP!=='undefined'?CLIENT_INSTAGRAM_MAP[c.name]:'')||''; }
 function igPubIsPdf(f){ return f?.type==='application/pdf'||/\.pdf(?:$|[?#])/i.test(f?.name||f?.url||''); }
@@ -11767,9 +11812,9 @@ async function igPubSchedule(pid,now=false,force=false){
     };
     const refDoc=await addDoc(collection(db,'publicacoes_ig'),job);
     const payload={igPublish:{scheduleId:refDoc.id,status:'agendado',scheduledAt:ms,kind,mediaCount:media.length,by:who,at:Date.now(),error:''}};
-    if(!['agendamento','concluido'].includes(post.status)){
-      if(typeof spfDirect==='function'&&posts?.[pid]) await spfDirect(pid,'status','agendamento');
-      else payload.status='agendamento';
+    if(post.status!=='concluido'||force){
+      if(typeof spfDirect==='function'&&posts?.[pid]) await spfDirect(pid,'status','agendado');
+      else payload.status='agendado';
     }
     await igPubUpdatePost(pid,payload);
     if(now){
@@ -11817,8 +11862,9 @@ async function igPubCancel(pid){
     const s=await getDoc(doc(db,'publicacoes_ig',id));
     if(s.exists()&&s.data().status==='processando'){ showToast('Já está publicando, não dá mais para cancelar','err'); return; }
     if(s.exists()) await updateDoc(doc(db,'publicacoes_ig',id),{status:'cancelado',updatedAt:Date.now()});
-    await igPubUpdatePost(pid,{'igPublish.status':'cancelado','igPublish.error':''});
-    showToast('Agendamento cancelado','inf');
+    const back=post.status==='agendado'?{status:'agendamento'}:{};
+    await igPubUpdatePost(pid,{'igPublish.status':'cancelado','igPublish.error':'',...back});
+    showToast('Agendamento cancelado. O post voltou para "Para agendar".','inf');
   }catch(e){ console.error(e); showToast('Não consegui cancelar','err'); }
   igPubRefresh(pid);
 }
@@ -11831,7 +11877,7 @@ async function igPubOnDateChange(pid,value){
   try{
     if(!value){
       await updateDoc(doc(db,'publicacoes_ig',post.igPublish.scheduleId),{status:'cancelado',updatedAt:Date.now()});
-      await igPubUpdatePost(pid,{'igPublish.status':'cancelado'});
+      await igPubUpdatePost(pid,{'igPublish.status':'cancelado',...(post.status==='agendado'?{status:'agendamento'}:{})});
       showToast('Data apagada: agendamento do Instagram cancelado','inf'); return;
     }
     const ms=new Date(value).getTime();
@@ -11949,6 +11995,110 @@ function igPubWatchTab(){
     igPubRenderTabList();
   });
 }
+
+// ---------- calendário com prévia (cliente) ----------
+let _clcMode=(()=>{ try{ return localStorage.getItem('aluma_clc_mode')||'lista'; }catch(_){ return 'lista'; } })();
+function igCalSetMode(mode){
+  _clcMode=mode; try{ localStorage.setItem('aluma_clc_mode',mode); }catch(_){}
+  document.querySelectorAll('.igc-toggle button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+  renderCLCGrid();
+}
+function igCalToggleHtml(){
+  return `<div class="igc-toggle">${[['lista','Lista'],['semana','Prévia semanal'],['mes','Prévia mensal']].map(([m,l])=>`<button data-mode="${m}" class="${_clcMode===m?'on':''}" onclick="igCalSetMode('${m}')">${l}</button>`).join('')}</div>`;
+}
+function igCalNet(post){
+  const f=String(post.format||'').toLowerCase();
+  if(f==='tiktok') return {cls:'tt',ch:'♪',manual:true};
+  if(f==='linkedin') return {cls:'li',ch:'in',manual:true};
+  return {cls:'ig',ch:'◎',manual:false};
+}
+function igCalThumb(post){
+  const imgs=(post.finalFiles||[]).filter(f=>!igPubIsPdf(f)&&(f.url||f.data));
+  const isVideo=['reels','tiktok'].includes(String(post.format||'').toLowerCase());
+  let media='';
+  if(imgs.length) media=`<img loading="lazy" src="${escHtml(imgs[0].url||imgs[0].data)}" alt="">`;
+  else if(post.igVideo?.url) media=`<video src="${escHtml(post.igVideo.url)}#t=0.5" muted preload="metadata"></video>`;
+  else media=`<div class="igc-ph">${escHtml((post.title||'Post').replace(/^Post \d+ - /,''))}<br><br>sem arte final</div>`;
+  const badge=isVideo?`<span class="igc-badge">▶ ${escHtml(post.format)}</span>`:'';
+  const count=imgs.length>1?`<span class="igc-count">1/${imgs.length}</span>`:'';
+  return `<div class="igc-thumb">${media}${badge}${count}</div>`;
+}
+function igCalCard(post){
+  const net=igCalNet(post);
+  const time=post.postDate?new Date(post.postDate).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  const sd=getPostStatusDef(post.status,post); const color=statusColorById(post.status);
+  const ip=post.igPublish||{}; const ist=ip.status&&IG_PUB_STATUS[ip.status]?ip.status:'';
+  const igPill=ist&&!['cancelado'].includes(ist)&&!(ist==='agendado'&&post.status==='agendado')&&!(ist==='publicado'&&post.status==='concluido')?`<span class="igc-pill igp-pill ${IG_PUB_STATUS[ist].cls}">IG: ${IG_PUB_STATUS[ist].label}</span>`:'';
+  const manual=net.manual&&post.status!=='concluido'?`<span class="igc-manual">publicar manual</span>`:'';
+  return `<div class="igc-card" draggable="true" ondragstart="calDragStart(event,'${post.id}')" onclick="igPubOpen('${post.id}')" title="${escHtml(post.title||'')}">
+    <div class="igc-top"><span class="igc-net ${net.cls}">${net.ch}</span><span>${time}</span><span style="margin-left:auto;font-weight:700;color:var(--text3)">${escHtml(post.format||'')}</span></div>
+    ${igCalThumb(post)}
+    <div class="igc-title">${escHtml((post.title||'Post').replace(/^Post \d+ - /,''))}</div>
+    <div class="igc-foot"><span class="igc-pill" style="background:${color}26;color:${color}">${escHtml(sd.label)}</span>${igPill}${manual}</div>
+  </div>`;
+}
+async function igCalRenderPreview(){
+  const wrap=document.getElementById('clc-grid'); if(!wrap) return;
+  const {db,collection,getDocs,query,where}=window._fb;
+  const week=_clcMode==='semana';
+  let start,days;
+  if(week){ start=new Date(cliCalDate); start.setHours(0,0,0,0); start.setDate(start.getDate()-start.getDay()); days=7; }
+  else { const r=calendarVisibleRange(cliCalDate.getFullYear(),cliCalDate.getMonth()); start=r.start; days=r.total; }
+  const end=new Date(start); end.setDate(start.getDate()+days-1); end.setHours(23,59,59,999);
+  const t=document.getElementById('clc-title');
+  if(t){
+    if(week){ const sameMonth=start.getMonth()===end.getMonth();
+      t.textContent=`${start.getDate()}${sameMonth?'':' de '+MONTHS[start.getMonth()].toLowerCase()} a ${end.getDate()} de ${MONTHS[end.getMonth()].toLowerCase()} ${end.getFullYear()}`; }
+    else t.textContent=`${MONTHS[cliCalDate.getMonth()]} ${cliCalDate.getFullYear()}`;
+  }
+  const snap=await getDocs(query(collection(db,'posts'),where('clientId','==',currentClientId)));
+  const all=[]; snap.forEach(d=>all.push({id:d.id,...d.data()}));
+  const fil=all.filter(p=>{ if(!p.postDate||p.status==='cancelado') return false; const d=new Date(p.postDate); return d>=start&&d<=end; })
+    .sort((a,b)=>new Date(a.postDate)-new Date(b.postDate));
+  window._calP={}; fil.forEach(p=>window._calP[p.id]=p);
+  const byDay={}; fil.forEach(p=>{ const k=calendarDateKey(new Date(p.postDate)); (byDay[k]=byDay[k]||[]).push(p); });
+  const today=calendarDateKey(new Date());
+  const wd=['dom','seg','ter','qua','qui','sex','sáb'];
+  let heads='',cells='';
+  for(let i=0;i<days;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const key=calendarDateKey(d);
+    if(i<7) heads+=`<div class="igc-dh ${week&&key===today?'today':''}">${wd[d.getDay()]}${week?` <b>${d.getDate()}</b>`:''}</div>`;
+    const other=!week&&d.getMonth()!==cliCalDate.getMonth();
+    cells+=`<div class="igc-day${other?' other':''}${key===today?' today':''}"
+      ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')"
+      ondrop="this.classList.remove('over');dropCalPost(event,'${key}')">
+      ${week?'':`<div class="igc-dnum">${d.getDate()}</div>`}
+      ${(byDay[key]||[]).map(igCalCard).join('')}
+    </div>`;
+  }
+  wrap.setAttribute('style','flex:1;min-height:0;display:flex;flex-direction:column');
+  wrap.innerHTML=`<div class="igc-grid ${week?'igc-week':'igc-month'}">${heads}${cells}</div>`;
+}
+
+// ---------- aviso de token da Meta perto de vencer ----------
+let _igTokenChecked=false;
+async function igTokenHealthCheck(){
+  if(_igTokenChecked) return;
+  if(!window._fb||!currentUser){ setTimeout(igTokenHealthCheck,4000); return; }
+  _igTokenChecked=true;
+  try{
+    const t=await getInstagramToken(); if(!t) return;
+    const r=await (await fetch(`https://graph.facebook.com/v23.0/debug_token?input_token=${encodeURIComponent(t)}&access_token=${encodeURIComponent(t)}`)).json();
+    const d=r.data||{};
+    let msg='',warn=false;
+    if(r.error||d.is_valid===false) msg='O token da Meta está inválido ou expirou. As publicações agendadas e as Métricas IG param até você colocar um token novo em Métricas IG.';
+    else if(d.expires_at){
+      const days=Math.floor((d.expires_at*1000-Date.now())/864e5);
+      if(days<=10){ warn=days>3; msg=`O token da Meta vence em ${Math.max(days,0)} dia(s) (${new Date(d.expires_at*1000).toLocaleDateString('pt-BR')}). Quando vencer, as publicações agendadas e as Métricas IG param. Gere um token novo e atualize em Métricas IG.`; }
+    }
+    if(!msg) return;
+    const b=document.createElement('div'); b.className='igt-banner'+(warn?' warn':'');
+    b.innerHTML=`<button onclick="this.parentElement.remove()" aria-label="Fechar">×</button><b>${warn?'⚠️':'⛔'} Token da Meta</b><br>${escHtml(msg)}`;
+    document.body.appendChild(b);
+  }catch(e){ console.warn('igTokenHealthCheck',e); }
+}
+setTimeout(igTokenHealthCheck,6000);
 </script>
 
 </body>
