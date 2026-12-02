@@ -253,8 +253,8 @@ h1,h2,h3,.bold-title{font-weight:700;letter-spacing:-.3px;}
 .sag{color:var(--sag);background:rgba(129,140,248,.12);}
 .scon{color:var(--scon);background:rgba(74,222,128,.12);}
 .sagd{color:#38bdf8;background:rgba(56,189,248,.12);}
-.spag{color:#a78bfa;background:rgba(167,139,250,.12);}
-.dagd{background:#38bdf8;}.dpag{background:#a78bfa;}
+.spag{color:#818cf8;background:rgba(129,140,248,.12);}
+.dagd{background:#38bdf8;}.dpag{background:#818cf8;}
 .scan{color:var(--scan);background:rgba(239,68,68,.12);}
 .smat{color:var(--teal);background:rgba(45,212,191,.12);}
 .dp{background:var(--sp);}.dc{background:var(--sc);}.dd{background:var(--sd);}.dr{background:var(--sr);}
@@ -1215,6 +1215,7 @@ input[type="date"]::-webkit-calendar-picker-indicator,input[type="datetime-local
         <button class="sb-item" onclick="setView('todos')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h7l2-3h9v15H3z"/><path d="M3 8V5h6l2 3"/></svg></span>Todos os Clientes</button>
         <button class="sb-item" onclick="setView('calendario')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h1m6 0h1m-8 3h1"/></svg></span>Calendário</button>
         <button class="sb-item" onclick="setView('audiovisual')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4zM3 8h3m-3 8h3m12-8h3m-3 8h3"/></svg></span>Audiovisual</button>
+        <button class="sb-item" onclick="setView('alteracoes')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Em alterações<span class="alt-badge" id="alt-badge"></span></button>
         <button class="sb-item" onclick="setView('equipe')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/></svg></span>Central Aluma</button>
         <button class="sb-item" onclick="setView('pauta')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 2v4m10-4v4M3 9h18m-12 0v12m6-12v12M3 15h18"/></svg></span>Pauta</button>
         <button class="sb-item" onclick="setView('comercial')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12a22 22 0 0 0 18 0m-10 1h2v3h-2z"/></svg></span>Comercial</button>
@@ -1667,7 +1668,7 @@ function getMenuAccessForMember(member=null){
   return defaultMenuAccessForMember(member);
 }
 function hasMenuAccess(view){
-  if(!view || view==='client') return true;
+  if(!view || view==='client' || view==='alteracoes') return true;
   if(currentUserData?.role === 'admin') return true;
   const member=currentMemberProfile();
   return getMenuAccessForMember(member).includes(view);
@@ -1837,7 +1838,7 @@ async function loadCnt(cid){
 
 // ===== VIEWS =====
 function updateShellNavigation(view){
-  const labels={dashboard:'Dashboard',todos:'Todos os Clientes',calendario:'Calendário',audiovisual:'Audiovisual',equipe:'Central Aluma',tarefas:'Tarefas',pauta:'Pauta',comercial:'Comercial',financeiro:'Financeiro',perfilAluma:'Perfil Aluma'};
+  const labels={dashboard:'Dashboard',todos:'Todos os Clientes',calendario:'Calendário',audiovisual:'Audiovisual',alteracoes:'Em alterações',equipe:'Central Aluma',tarefas:'Tarefas',pauta:'Pauta',comercial:'Comercial',financeiro:'Financeiro',perfilAluma:'Perfil Aluma'};
   document.querySelectorAll('.sidebar-general .sb-item').forEach(button=>{
     const target=button.getAttribute('onclick')?.match(/setView\('([^']+)'\)/)?.[1];
     const active=target===view;
@@ -1870,6 +1871,7 @@ async function setView(view,cid){
   else if(view==='client') renderClientDetail();
   else if(view==='calendario') renderCalendario();
   else if(view==='audiovisual') renderAudiovisual();
+  else if(view==='alteracoes') renderAlteracoes();
   else if(view==='equipe') renderEquipe();
   else if(view==='tarefas') renderTarefas();
   else if(view==='pauta') renderPauta();
@@ -2067,7 +2069,7 @@ async function renderGlobalKanban(container){
       ondragleave="this.classList.remove('drag-over')"
       ondrop="dropGlobalPack(event,'${s.id}')">
       <div class="kcol-hdr" style="background:transparent;padding:8px 10px">
-        <span style="display:inline-flex;align-items:center;gap:6px;background:${STATUS_SOLID[s.id]||'#8483ff'};color:${STATUS_TEXT[s.id]||'#fff'};font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px">${s.label}</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;background:${PACK_SOLID[s.id]||'#8483ff'};color:${STATUS_TEXT[s.id]||'#fff'};font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px">${s.label}</span>
         <div class="kcol-cnt" style="margin-left:auto">${col.length}</div>
       </div>
       <div class="kcol-body">
@@ -2082,9 +2084,9 @@ function renderGlobalCard(pack, statusObj){
   const type = pack.type || 'Feed';
   const statusId = normalizePackStatusId(pack.status);
   const s = statusObj || getPackStatusDef(pack.status);
-  const statusColors = {planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'167,139,250',agendamento:'129,140,248',agendado:'56,189,248',concluido:'74,222,128'};
+  const statusColors = {planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'129,140,248',agendamento:'56,189,248',agendado:'56,189,248',concluido:'74,222,128'};
   const rgb = statusColors[statusId] || '132,131,255';
-  const solidBg = STATUS_SOLID[statusId] || '#8483ff';
+  const solidBg = PACK_SOLID[statusId] || '#8483ff';
   
   // Assignee row — same as individual
   const assigneeRow = (pack.assignees||[]).map(aid=>{
@@ -2550,7 +2552,7 @@ async function loadKanban(){
     const col=list.filter(p=>normalizePackStatusId(p.status)===s.id);
     return `<div class="kcol" id="kcol-${s.id}" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropPack(event,'${s.id}')">
       <div class="kcol-hdr" style="background:transparent;padding:8px 10px">
-        <span style="display:inline-flex;align-items:center;gap:6px;background:${STATUS_SOLID[s.id]||'#8483ff'};color:${STATUS_TEXT[s.id]||'#fff'};font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px">${s.label}</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;background:${PACK_SOLID[s.id]||'#8483ff'};color:${STATUS_TEXT[s.id]||'#fff'};font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px">${s.label}</span>
         <div class="kcol-cnt" style="margin-left:auto">${col.length}</div>
       </div>
       <div class="kcol-body">
@@ -2564,9 +2566,9 @@ function renderCard(pack){
   const type=pack.type||'Feed';
   const statusId=normalizePackStatusId(pack.status);
   const s=getPackStatusDef(pack.status);
-  const statusColors={planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'167,139,250',agendamento:'129,140,248',agendado:'56,189,248',concluido:'74,222,128'};
+  const statusColors={planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'129,140,248',agendamento:'56,189,248',agendado:'56,189,248',concluido:'74,222,128'};
   const rgb=statusColors[statusId]||'132,131,255';
-  const solidBg=STATUS_SOLID[statusId]||'#8483ff';
+  const solidBg=PACK_SOLID[statusId]||'#8483ff';
   
   // Assignee row — read from window._teamPhotos at render time
   const assigneeRow=(pack.assignees||[]).map(aid=>{
@@ -2631,15 +2633,17 @@ async function setPackMonth(id,m){
 }
 
 // STATUS DD
-const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',para_agendar:'#a78bfa',agendamento:'#818cf8',agendado:'#38bdf8',concluido:'#4ade80',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#818cf8'};
+const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',para_agendar:'#818cf8',agendamento:'#818cf8',agendado:'#38bdf8',concluido:'#4ade80',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#818cf8'};
 const STATUS_TEXT={design:'#111',concluido:'#111',pdf:'#111',para_entregar:'#111'};
+// cores dos packs: Para agendar = roxo (igual ao post), Agendamento = azul (igual ao post Agendado)
+const PACK_SOLID={...STATUS_SOLID,para_agendar:'#818cf8',agendamento:'#38bdf8'};
 function buildSDD(packId,status){
   const s=getPackStatusDef(status);
-  const bg=STATUS_SOLID[s.id]||'#8483ff';
+  const bg=PACK_SOLID[s.id]||'#8483ff';
   const fg=STATUS_TEXT[s.id]||'#fff';
   return `<div class="status-wrap" onclick="event.stopPropagation()">
     <span style="display:inline-flex;align-items:center;gap:5px;background:${bg};color:${fg};font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;cursor:pointer" onclick="toggleSDD('${packId}')">${s.label} ▾</span>
-    <div class="sdd hidden" id="sdd-${packId}">${PACK_STATUSES.map(st=>{const stbg=STATUS_SOLID[st.id]||'#8483ff';const stfg=STATUS_TEXT[st.id]||'#fff';return `<div class="sdd-item" onclick="setPS('${packId}','${st.id}')"><div style="width:10px;height:10px;border-radius:3px;background:${stbg};flex-shrink:0"></div>${st.label}</div>`;}).join('')}</div>
+    <div class="sdd hidden" id="sdd-${packId}">${PACK_STATUSES.map(st=>{const stbg=PACK_SOLID[st.id]||'#8483ff';const stfg=STATUS_TEXT[st.id]||'#fff';return `<div class="sdd-item" onclick="setPS('${packId}','${st.id}')"><div style="width:10px;height:10px;border-radius:3px;background:${stbg};flex-shrink:0"></div>${st.label}</div>`;}).join('')}</div>
   </div>`;
 }
 
@@ -2927,7 +2931,7 @@ function renderPostsList(){
     </div>
   </div>${list.map(p=>{
     const s=getPostStatusDef(p.status,p);
-    const sColors={p:'#fb923c',c:'#60a5fa',d:'#facc15',r:'#f472b6',pdf:'#c084fc',ent:'#2dd4bf',alt:'#ff5252',ag:'#818cf8',con:'#4ade80',can:'#ef4444',mat:'#2dd4bf'};
+    const sColors={p:'#fb923c',c:'#60a5fa',d:'#facc15',r:'#f472b6',pdf:'#c084fc',ent:'#2dd4bf',alt:'#ff5252',ag:'#818cf8',agd:'#38bdf8',pag:'#818cf8',con:'#4ade80',can:'#ef4444',mat:'#2dd4bf'};
     const sc=sColors[s.cls]||'#8483ff';
     const visualIndex=list.findIndex(x=>x.id===p.id)+1;
     const idxLabel=`Post ${String(visualIndex).padStart(2,'0')} - `;
@@ -4909,6 +4913,11 @@ async function spfDirect(pid,field,value,options={}){
   posts[pid][field]=value;
   const payload={[field]:value,updatedAt:Date.now()};
   if(field==='status'){
+    if(value==='em_alteracoes'&&prev!=='em_alteracoes'){
+      payload.alteracoesAt=Date.now(); payload.alteracoesCount=Number(posts[pid].alteracoesCount||0)+1;
+      posts[pid].alteracoesAt=payload.alteracoesAt; posts[pid].alteracoesCount=payload.alteracoesCount;
+    }
+    if(prev==='em_alteracoes'&&value!=='em_alteracoes'){ payload.alteracoesResolvedAt=Date.now(); posts[pid].alteracoesResolvedAt=payload.alteracoesResolvedAt; }
     const avStatus=audiovisualStatusForPostStatus(value);
     const hadAudiovisual=!!(posts[pid].statusAudiovisual||posts[pid].audiovisualEnteredAt);
     const finishedByPostStatus=hadAudiovisual&&['para_entregar','agendamento','agendado','concluido'].includes(value);
@@ -5143,10 +5152,10 @@ async function closePackModal(){
   }
   const returnView=_packReturnView;
   _packReturnView=null;
-  if(returnView==='audiovisual'){
+  if(returnView==='audiovisual'||returnView==='alteracoes'){
     currentPackId=null;
     currentPostId=null;
-    await setView('audiovisual');
+    await setView(returnView);
     return;
   }
   if(currentView==='client'&&clientTab==='packs') loadKanban();
@@ -11496,7 +11505,7 @@ startDateEnhancement();
   if (!('serviceWorker' in navigator)) return;
   if (!['http:', 'https:'].includes(window.location.protocol)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js?v=64').then(function(reg){ reg.update(); }).catch(function(err){
+    navigator.serviceWorker.register('./sw.js?v=65').then(function(reg){ reg.update(); }).catch(function(err){
       console.warn('Service worker registration failed:', err);
     });
   });
@@ -11579,6 +11588,52 @@ startDateEnhancement();
 .igt-banner{position:fixed;left:16px;bottom:16px;z-index:9999;max-width:420px;background:#2a1418;border:1px solid rgba(255,82,82,.5);color:#ffd0d0;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .igt-banner.warn{background:#2a2410;border-color:rgba(250,204,21,.5);color:#fde68a}
 .igt-banner button{float:right;background:transparent;border:0;color:inherit;font-size:16px;cursor:pointer;margin:-4px -4px 0 8px}
+.alt-badge{margin-left:auto;background:#ff5252;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;min-width:18px;text-align:center}
+.alt-badge:empty{display:none}
+.alt-wrap{padding:22px 24px 40px;overflow:auto;height:100%}
+.alt-head h1{font-size:24px;font-weight:900;color:var(--text);margin:0}
+.alt-head p{font-size:13px;color:var(--text3);margin:4px 0 0}
+.alt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 14px}
+.alt-stat{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:13px 15px}
+.alt-stat .v{font-size:28px;font-weight:900;color:var(--text);line-height:1.1}
+.alt-stat .l{font-size:11.5px;font-weight:700;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+.alt-stat .s{font-size:12px;color:var(--text2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt-stat.red{border-color:rgba(255,82,82,.45);background:linear-gradient(135deg,rgba(255,82,82,.14),transparent)}
+.alt-stat.red .v{color:#ff7b7b}
+.alt-stat.green .v{color:#4ade80}
+.alt-bars{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 15px;margin-bottom:14px}
+.alt-bars h4{margin:0 0 8px;font-size:11.5px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.alt-bar{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text2);margin:5px 0;cursor:pointer;border-radius:6px;padding:2px 4px}
+.alt-bar:hover{background:var(--bg3)}
+.alt-bar.on{background:var(--ag);color:var(--text)}
+.alt-bar .nm{width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.alt-bar .tr{flex:1;height:8px;border-radius:6px;background:var(--bg4);overflow:hidden}
+.alt-bar .tr i{display:block;height:100%;background:#ff5252;border-radius:6px}
+.alt-bar .ct{width:26px;text-align:right;font-weight:800;color:var(--text)}
+.alt-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.alt-filters select{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 10px;font-size:12.5px;font-family:inherit}
+.alt-group{margin-top:16px}
+.alt-group h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:850;color:var(--text);margin:0 0 8px}
+.alt-group h3 span{font-size:11px;font-weight:800;color:#ff7b7b;background:rgba(255,82,82,.14);border-radius:999px;padding:2px 8px}
+.alt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.alt-card{display:flex;gap:12px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid #ff5252;border-radius:12px;padding:11px;transition:border-color .15s,transform .12s}
+.alt-card:hover{transform:translateY(-1px);border-color:rgba(255,82,82,.55)}
+.alt-thumb{width:64px;height:80px;align-self:flex-start;border-radius:8px;object-fit:cover;background:var(--bg4);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+.alt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.alt-title{font-size:13.5px;font-weight:800;color:var(--text);cursor:pointer;line-height:1.3}
+.alt-title:hover{color:var(--accent)}
+.alt-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--text3)}
+.alt-chip{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.alt-age.ok{background:rgba(74,222,128,.14);color:#4ade80}
+.alt-age.mid{background:rgba(250,204,21,.14);color:#facc15}
+.alt-age.late{background:rgba(255,82,82,.16);color:#ff7b7b}
+.alt-round{background:rgba(251,146,60,.15);color:#fb923c}
+.alt-cm{font-size:12px;color:var(--text2);background:var(--bg3);border-radius:8px;padding:6px 8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.alt-cm b{color:var(--text)}
+.alt-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;align-items:center}
+.alt-av{width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:800;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-left:-4px;border:2px solid var(--bg2)}
+.alt-empty{text-align:center;padding:60px 20px;color:var(--text3);font-size:14px}
+.alt-empty b{display:block;font-size:40px;margin-bottom:8px}
 </style>
 <script>
 // ===== PUBLICAÇÃO DIRETA NO INSTAGRAM (Agendador Aluma) =====
@@ -12099,6 +12154,139 @@ async function igTokenHealthCheck(){
   }catch(e){ console.warn('igTokenHealthCheck',e); }
 }
 setTimeout(igTokenHealthCheck,6000);
+
+// ---------- "Em alterações": todos os posts em alteração, de todos os clientes ----------
+let _altPosts={}, _altPacks={}, _altUnsub=null, _altClientFilter='', _altPersonFilter='', _altSort='publicacao', _altGroup=false, _altResolvedWeek=null;
+function altStartWatcher(){
+  if(_altUnsub) return;
+  if(!window._fb||!currentUser){ setTimeout(altStartWatcher,4000); return; }
+  const {db,collection,query,where,onSnapshot}=window._fb;
+  _altUnsub=onSnapshot(query(collection(db,'posts'),where('status','==','em_alteracoes')),snap=>{
+    const next={}; snap.forEach(d=>{ next[d.id]={id:d.id,...d.data()}; });
+    _altPosts=next;
+    altUpdateBadge();
+    if(currentView==='alteracoes'&&document.getElementById('alt-list')) altRenderBody();
+  },err=>console.warn('altWatcher',err));
+}
+setTimeout(altStartWatcher,5000);
+function altVisiblePosts(){
+  return Object.values(_altPosts).filter(p=>{ const c=clients[p.clientId]; return c&&!c.inactive; });
+}
+function altUpdateBadge(){ const b=document.getElementById('alt-badge'); if(b){ const n=altVisiblePosts().length; b.textContent=n?String(n):''; } }
+function altSince(p){ return Number(p.alteracoesAt||p.lastEdit?.at||p.updatedAt||0); }
+function altAgeInfo(ms){
+  if(!ms) return {txt:'sem data',cls:'mid'};
+  const h=(Date.now()-ms)/36e5;
+  const txt=h<1?'agora há pouco':h<24?`há ${Math.floor(h)}h`:`há ${Math.floor(h/24)} dia${Math.floor(h/24)>1?'s':''}`;
+  return {txt,cls:h<24?'ok':h<72?'mid':'late'};
+}
+function altOpenComments(p){ return (p.comments||[]).map(normalizeComment).filter(c=>!c.resolved); }
+async function altLoadPacks(list){
+  const {db,doc,getDoc}=window._fb;
+  const ids=[...new Set(list.map(p=>p.packId).filter(id=>id&&!_altPacks[id]))];
+  await Promise.all(ids.map(async id=>{ try{ const d=await getDoc(doc(db,'packs',id)); _altPacks[id]=d.exists()?{id,...d.data()}:{id}; }catch(_){ _altPacks[id]={id}; } }));
+}
+async function renderAlteracoes(){
+  altStartWatcher();
+  const main=document.getElementById('main');
+  main.innerHTML=`<div class="alt-wrap"><div class="alt-head"><h1>🔧 Em alterações</h1><p>Todos os posts que voltaram do cliente com pedido de ajuste, de todos os clientes. Quando o status muda, o post sai daqui sozinho.</p></div><div id="alt-list"><div class="loading"><div class="spinner"></div></div></div></div>`;
+  try{
+    const {db,collection,query,where,getDocs}=window._fb;
+    const weekAgo=Date.now()-7*864e5;
+    const snap=await getDocs(query(collection(db,'posts'),where('alteracoesResolvedAt','>=',weekAgo)));
+    _altResolvedWeek=snap.size;
+  }catch(e){ _altResolvedWeek=null; }
+  if(!Object.keys(_altPosts).length){
+    const {db,collection,query,where,getDocs}=window._fb;
+    const snap=await getDocs(query(collection(db,'posts'),where('status','==','em_alteracoes')));
+    snap.forEach(d=>{ _altPosts[d.id]={id:d.id,...d.data()}; });
+    altUpdateBadge();
+  }
+  altRenderBody();
+}
+async function altRenderBody(){
+  const box=document.getElementById('alt-list'); if(!box) return;
+  const all=altVisiblePosts();
+  await altLoadPacks(all);
+  if(!all.length){
+    box.innerHTML=`<div class="alt-empty"><b>🎉</b>Nenhum post em alterações agora.${_altResolvedWeek?`<br>${_altResolvedWeek} ajuste(s) resolvido(s) nos últimos 7 dias.`:''}</div>`;
+    return;
+  }
+  const personOf=p=>(_altPacks[p.packId]?.assignees||[]);
+  let list=all.filter(p=>(!_altClientFilter||p.clientId===_altClientFilter)&&(!_altPersonFilter||personOf(p).includes(_altPersonFilter)));
+  // números
+  const byClient={}; all.forEach(p=>{ byClient[p.clientId]=(byClient[p.clientId]||0)+1; });
+  const oldest=[...all].sort((a,b)=>altSince(a)-altSince(b))[0];
+  const oldestAge=altAgeInfo(altSince(oldest));
+  const openCm=all.reduce((n,p)=>n+altOpenComments(p).length,0);
+  const late=all.filter(p=>altAgeInfo(altSince(p)).cls==='late').length;
+  const soon=all.filter(p=>{ if(!p.postDate) return false; const t=new Date(p.postDate).getTime(); return t-Date.now()<=3*864e5; }).length;
+  const rounds=all.filter(p=>(p.alteracoesCount||1)>1).length;
+  const stats=`<div class="alt-stats">
+    <div class="alt-stat red"><div class="v">${all.length}</div><div class="l">Em alterações</div><div class="s">${Object.keys(byClient).length} cliente(s)</div></div>
+    <div class="alt-stat ${soon?'red':''}"><div class="v">${soon}</div><div class="l">Publicam em até 3 dias</div><div class="s">prioridade agora</div></div>
+    <div class="alt-stat"><div class="v">${late}</div><div class="l">Parados há 3+ dias</div><div class="s">em alterações</div></div>
+    <div class="alt-stat"><div class="v" style="font-size:20px;padding-top:6px">${escHtml(oldestAge.txt)}</div><div class="l">Mais antigo</div><div class="s">${escHtml(clients[oldest.clientId]?.name||'')}</div></div>
+    <div class="alt-stat"><div class="v">${openCm}</div><div class="l">Comentários em aberto</div><div class="s">ainda não resolvidos</div></div>
+    <div class="alt-stat"><div class="v">${rounds}</div><div class="l">2ª rodada ou mais</div><div class="s">voltaram mais de uma vez</div></div>
+    <div class="alt-stat green"><div class="v">${_altResolvedWeek==null?'—':_altResolvedWeek}</div><div class="l">Resolvidos em 7 dias</div><div class="s">saíram de alterações</div></div>
+  </div>`;
+  const maxC=Math.max(...Object.values(byClient));
+  const bars=`<div class="alt-bars"><h4>Por cliente (clique para filtrar)</h4>${Object.entries(byClient).sort((a,b)=>b[1]-a[1]).map(([cid,n])=>`<div class="alt-bar ${_altClientFilter===cid?'on':''}" onclick="_altClientFilter=_altClientFilter==='${cid}'?'':'${cid}';altRenderBody()"><span class="nm">${escHtml(clients[cid]?.name||'?')}</span><span class="tr"><i style="width:${Math.round(n/maxC*100)}%"></i></span><span class="ct">${n}</span></div>`).join('')}</div>`;
+  const people=[...new Set(all.flatMap(personOf))].map(id=>TEAM.find(t=>t.id===id)).filter(Boolean);
+  const filters=`<div class="alt-filters">
+    <select onchange="_altClientFilter=this.value;altRenderBody()"><option value="">Todos os clientes</option>${Object.keys(byClient).map(cid=>`<option value="${cid}" ${_altClientFilter===cid?'selected':''}>${escHtml(clients[cid]?.name||'?')}</option>`).join('')}</select>
+    <select onchange="_altPersonFilter=this.value;altRenderBody()"><option value="">Todos os responsáveis</option>${people.map(m=>`<option value="${m.id}" ${_altPersonFilter===m.id?'selected':''}>${escHtml(m.name)}</option>`).join('')}</select>
+    <select onchange="_altSort=this.value;altRenderBody()"><option value="publicacao" ${_altSort==='publicacao'?'selected':''}>Publicação mais próxima primeiro</option><option value="antigos" ${_altSort==='antigos'?'selected':''}>Há mais tempo em alterações</option><option value="recentes" ${_altSort==='recentes'?'selected':''}>Mais recentes primeiro</option><option value="comentarios" ${_altSort==='comentarios'?'selected':''}>Mais comentários em aberto</option></select>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text2);cursor:pointer"><input type="checkbox" ${_altGroup?'checked':''} onchange="_altGroup=this.checked;altRenderBody()"> Agrupar por cliente</label>
+    ${(_altClientFilter||_altPersonFilter)?`<button class="btn btn-s btn-sm" onclick="_altClientFilter='';_altPersonFilter='';altRenderBody()">Limpar filtros</button>`:''}
+  </div>`;
+  const pubMs=p=>{ const t=p.postDate?new Date(p.postDate).getTime():NaN; return Number.isNaN(t)?Infinity:t; };
+  const sorter={publicacao:(a,b)=>pubMs(a)-pubMs(b),antigos:(a,b)=>altSince(a)-altSince(b),recentes:(a,b)=>altSince(b)-altSince(a),comentarios:(a,b)=>altOpenComments(b).length-altOpenComments(a).length}[_altSort];
+  const groups={}; list.sort(sorter).forEach(p=>{ (groups[p.clientId]=groups[p.clientId]||[]).push(p); });
+  const groupOrder=Object.keys(groups).sort((a,b)=>sorter(groups[a][0],groups[b][0]));
+  const card=p=>{
+    const img=(p.finalFiles||[]).find(f=>!igPubIsPdf(f)&&(f.url||f.data));
+    const age=altAgeInfo(altSince(p));
+    const open=altOpenComments(p);
+    const last=open.sort((a,b)=>b.createdAt-a.createdAt)[0];
+    const pack=_altPacks[p.packId]||{};
+    const avs=(pack.assignees||[]).map(id=>TEAM.find(t=>t.id===id)).filter(Boolean).map(m=>`<span class="alt-av" title="${escHtml(m.name)}" style="background:${m.color||'#8483ff'}">${escHtml((m.name||'?')[0])}</span>`).join('');
+    const round=(p.alteracoesCount||1)>1?`<span class="alt-chip alt-round">${p.alteracoesCount}ª rodada</span>`:'';
+    const open_=`openClientAndPost('${p.clientId}','${p.packId||''}','${p.id}','alteracoes')`;
+    return `<div class="alt-card">
+      ${img?`<img class="alt-thumb" loading="lazy" src="${escHtml(img.url||img.data)}" onclick="${open_}">`:`<div class="alt-thumb" onclick="${open_}">${['reels','tiktok'].includes(String(p.format||'').toLowerCase())?'🎬':'🖼'}</div>`}
+      <div class="alt-main">
+        <div class="alt-title" onclick="${open_}">${escHtml(p.title||'Post')}</div>
+        ${altPubLine(p)}
+        <div class="alt-meta">${pack.month?`<span>${escHtml(pack.month)}</span>·`:''}${p.format?`<span>${escHtml(p.format)}</span>`:''}<span class="alt-chip" style="background:var(--bg3);color:var(--text2)">🔧 ${escHtml(age.txt)}</span>${round}${open.length?`<span class="alt-chip" style="background:var(--bg3);color:var(--text2)">💬 ${open.length} em aberto</span>`:''}</div>
+        ${last?`<div class="alt-cm"><b>${escHtml(last.author||'Comentário')}:</b> ${escHtml(last.text)}</div>`:''}
+        <div class="alt-actions"><button class="btn btn-p btn-sm" onclick="${open_}">Abrir post</button><button class="btn btn-s btn-sm" onclick="altMoveTo('${p.id}','revisao')">Ajustado → Revisão</button><span style="margin-left:auto;display:inline-flex;padding-left:4px">${avs}</span></div>
+      </div>
+    </div>`;
+  };
+  box.innerHTML=stats+(Object.keys(byClient).length>1?bars:'')+filters+(list.length?(!_altGroup?`<div class="alt-cards" style="margin-top:6px">${list.map(p=>card(p).replace('<div class="alt-main">',`<div class="alt-main"><div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em">${escHtml(clients[p.clientId]?.name||'')}</div>`)).join('')}</div>`:groupOrder.map(cid=>`<div class="alt-group"><h3>${escHtml(clients[cid]?.name||'?')} <span>${groups[cid].length}</span></h3><div class="alt-cards">${groups[cid].map(card).join('')}</div></div>`).join('')):`<div class="alt-empty">Nenhum post com esses filtros.</div>`);
+}
+function altPubLine(p){
+  if(!p.postDate) return `<div class="alt-meta"><span class="alt-chip" style="background:var(--bg3);color:var(--text3)">📅 sem data de publicação</span></div>`;
+  const t=new Date(p.postDate); const d=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+  const when=t.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.','');
+  const rel=d<0?`atrasado ${-d} dia${d<-1?'s':''}`:d===0?'publica hoje':d===1?'publica amanhã':`publica em ${d} dias`;
+  const cls=d<=1?'late':d<=3?'mid':'ok';
+  return `<div class="alt-meta"><span class="alt-chip alt-age ${cls}">📅 ${escHtml(rel)}</span><span>${escHtml(when)}</span></div>`;
+}
+async function altMoveTo(pid,status){
+  const p=_altPosts[pid]; if(!p) return;
+  const label=getPostStatusDef(status,p).label;
+  if(!confirm(`Mover "${p.title||'Post'}" para ${label}?`)) return;
+  const had=!!posts[pid];
+  try{
+    if(!had) posts[pid]={...p};
+    await spfDirect(pid,'status',status);
+    showToast(`Movido para ${label}`,'ok');
+  }catch(e){ console.error(e); showToast('Não consegui mudar o status','err'); }
+  if(!had) delete posts[pid];
+}
 </script>
 
 </body>
