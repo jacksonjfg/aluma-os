@@ -1377,6 +1377,8 @@ const POST_BASE_STATUSES=[
   {id:'para_entregar',label:'Pra Entregar',cls:'pdf'},
   {id:'entregue',label:'Entregue',cls:'ent'},
   {id:'em_alteracoes',label:'Em Alterações',cls:'alt'},
+  {id:'em_alteracoes_design',label:'Em alteração · Design',cls:'alt'},
+  {id:'em_alteracoes_copy',label:'Em alteração · Copy',cls:'alt'},
   {id:'agendamento',label:'Para agendar',cls:'ag'},
   {id:'agendado',label:'Agendado',cls:'agd'},
   {id:'concluido',label:'Publicado',cls:'con'},
@@ -1426,8 +1428,8 @@ function getPackStatusDef(status){
 function getPostStatuses(post){
   const fmt=(post?.format||'').toLowerCase();
   if(!['reels','tiktok'].includes(fmt)) return POST_BASE_STATUSES;
-  const beforeReview=POST_BASE_STATUSES.filter(s=>!['revisao','para_entregar','entregue','em_alteracoes','agendamento','agendado','concluido','cancelado'].includes(s.id));
-  const afterReview=POST_BASE_STATUSES.filter(s=>['revisao','para_entregar','entregue','em_alteracoes','agendamento','agendado','concluido','cancelado'].includes(s.id));
+  const beforeReview=POST_BASE_STATUSES.filter(s=>!['revisao','para_entregar','entregue','em_alteracoes','em_alteracoes_design','em_alteracoes_copy','agendamento','agendado','concluido','cancelado'].includes(s.id));
+  const afterReview=POST_BASE_STATUSES.filter(s=>['revisao','para_entregar','entregue','em_alteracoes','em_alteracoes_design','em_alteracoes_copy','agendamento','agendado','concluido','cancelado'].includes(s.id));
   return [...beforeReview,...POST_REELS_EXTRA_STATUSES,...afterReview];
 }
 function getPostStatusDef(status,post){
@@ -1898,7 +1900,7 @@ async function renderDashboard(){
   await renderDashData();
 }
 function deliverySummary(packsList,postsList){
-  const delivered=new Set(['entregue','em_alteracoes','para_agendar','agendamento','agendado','concluido']);
+  const delivered=new Set(['entregue','em_alteracoes','em_alteracoes_design','em_alteracoes_copy','para_agendar','agendamento','agendado','concluido']);
   const eligible=postsList.filter(p=>p.status!=='cancelado');
   const done=eligible.filter(p=>delivered.has(p.status)).length;
   return {total:eligible.length,done,remaining:eligible.length-done,pct:eligible.length?Math.round(done/eligible.length*100):0,
@@ -2633,7 +2635,7 @@ async function setPackMonth(id,m){
 }
 
 // STATUS DD
-const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',para_agendar:'#818cf8',agendamento:'#818cf8',agendado:'#38bdf8',concluido:'#4ade80',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#818cf8'};
+const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',em_alteracoes_design:'#ff5252',em_alteracoes_copy:'#ff5252',para_agendar:'#818cf8',agendamento:'#818cf8',agendado:'#38bdf8',concluido:'#4ade80',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#818cf8'};
 const STATUS_TEXT={design:'#111',concluido:'#111',pdf:'#111',para_entregar:'#111'};
 // cores dos packs: Para agendar = roxo (igual ao post), Agendamento = azul (igual ao post Agendado)
 const PACK_SOLID={...STATUS_SOLID,para_agendar:'#818cf8',agendamento:'#38bdf8'};
@@ -4913,11 +4915,12 @@ async function spfDirect(pid,field,value,options={}){
   posts[pid][field]=value;
   const payload={[field]:value,updatedAt:Date.now()};
   if(field==='status'){
-    if(value==='em_alteracoes'&&prev!=='em_alteracoes'){
+    const _alt=['em_alteracoes','em_alteracoes_design','em_alteracoes_copy'];
+    if(_alt.includes(value)&&!_alt.includes(prev)){
       payload.alteracoesAt=Date.now(); payload.alteracoesCount=Number(posts[pid].alteracoesCount||0)+1;
       posts[pid].alteracoesAt=payload.alteracoesAt; posts[pid].alteracoesCount=payload.alteracoesCount;
     }
-    if(prev==='em_alteracoes'&&value!=='em_alteracoes'){ payload.alteracoesResolvedAt=Date.now(); posts[pid].alteracoesResolvedAt=payload.alteracoesResolvedAt; }
+    if(_alt.includes(prev)&&!_alt.includes(value)){ payload.alteracoesResolvedAt=Date.now(); posts[pid].alteracoesResolvedAt=payload.alteracoesResolvedAt; }
     const avStatus=audiovisualStatusForPostStatus(value);
     const hadAudiovisual=!!(posts[pid].statusAudiovisual||posts[pid].audiovisualEnteredAt);
     const finishedByPostStatus=hadAudiovisual&&['para_entregar','agendamento','agendado','concluido'].includes(value);
@@ -11505,7 +11508,7 @@ startDateEnhancement();
   if (!('serviceWorker' in navigator)) return;
   if (!['http:', 'https:'].includes(window.location.protocol)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js?v=65').then(function(reg){ reg.update(); }).catch(function(err){
+    navigator.serviceWorker.register('./sw.js?v=66').then(function(reg){ reg.update(); }).catch(function(err){
       console.warn('Service worker registration failed:', err);
     });
   });
@@ -11601,15 +11604,6 @@ startDateEnhancement();
 .alt-stat.red{border-color:rgba(255,82,82,.45);background:linear-gradient(135deg,rgba(255,82,82,.14),transparent)}
 .alt-stat.red .v{color:#ff7b7b}
 .alt-stat.green .v{color:#4ade80}
-.alt-bars{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 15px;margin-bottom:14px}
-.alt-bars h4{margin:0 0 8px;font-size:11.5px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
-.alt-bar{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text2);margin:5px 0;cursor:pointer;border-radius:6px;padding:2px 4px}
-.alt-bar:hover{background:var(--bg3)}
-.alt-bar.on{background:var(--ag);color:var(--text)}
-.alt-bar .nm{width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-.alt-bar .tr{flex:1;height:8px;border-radius:6px;background:var(--bg4);overflow:hidden}
-.alt-bar .tr i{display:block;height:100%;background:#ff5252;border-radius:6px}
-.alt-bar .ct{width:26px;text-align:right;font-weight:800;color:var(--text)}
 .alt-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .alt-filters select{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 10px;font-size:12.5px;font-family:inherit}
 .alt-group{margin-top:16px}
@@ -11634,6 +11628,20 @@ startDateEnhancement();
 .alt-av{width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:800;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-left:-4px;border:2px solid var(--bg2)}
 .alt-empty{text-align:center;padding:60px 20px;color:var(--text3);font-size:14px}
 .alt-empty b{display:block;font-size:40px;margin-bottom:8px}
+.alt-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:6px;align-items:start}
+.alt-col{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:10px;min-height:300px;transition:background .15s,border-color .15s}
+.alt-col.over{background:var(--ag);border-color:var(--accent)}
+.alt-col-h{display:flex;align-items:center;gap:8px;padding:4px 4px 10px}
+.alt-col-h b{font-size:12px;font-weight:900;letter-spacing:.06em;color:#fff;background:#ff5252;border-radius:6px;padding:4px 10px}
+.alt-col-h span{font-size:12px;color:var(--text3);font-weight:700}
+.alt-col-h i{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;color:var(--text2);background:var(--bg3);border-radius:999px;padding:2px 9px}
+.alt-col .alt-card{margin-bottom:8px;cursor:grab}
+.alt-col .alt-card:active{cursor:grabbing}
+.alt-triage{background:var(--bg2);border:1px dashed rgba(255,82,82,.5);border-radius:14px;padding:10px 12px;margin-top:4px}
+.alt-triage h4{margin:0 0 8px;font-size:12px;font-weight:800;color:#ff7b7b}
+.alt-triage .alt-cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.alt-due{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--bg3)}
+@media(max-width:900px){.alt-board{grid-template-columns:1fr}}
 </style>
 <script>
 // ===== PUBLICAÇÃO DIRETA NO INSTAGRAM (Agendador Aluma) =====
@@ -12155,13 +12163,14 @@ async function igTokenHealthCheck(){
 }
 setTimeout(igTokenHealthCheck,6000);
 
-// ---------- "Em alterações": todos os posts em alteração, de todos os clientes ----------
-let _altPosts={}, _altPacks={}, _altUnsub=null, _altClientFilter='', _altPersonFilter='', _altSort='publicacao', _altGroup=false, _altResolvedWeek=null;
+// ---------- "Em alterações": quadro Design / Copy com os posts em alteração de todos os clientes ----------
+const ALT_STATUSES=['em_alteracoes','em_alteracoes_design','em_alteracoes_copy'];
+let _altPosts={}, _altPacks={}, _altUnsub=null, _altClientFilter='', _altPersonFilter='', _altSort='entrega', _altDragId=null;
 function altStartWatcher(){
   if(_altUnsub) return;
   if(!window._fb||!currentUser){ setTimeout(altStartWatcher,4000); return; }
   const {db,collection,query,where,onSnapshot}=window._fb;
-  _altUnsub=onSnapshot(query(collection(db,'posts'),where('status','==','em_alteracoes')),snap=>{
+  _altUnsub=onSnapshot(query(collection(db,'posts'),where('status','in',ALT_STATUSES)),snap=>{
     const next={}; snap.forEach(d=>{ next[d.id]={id:d.id,...d.data()}; });
     _altPosts=next;
     altUpdateBadge();
@@ -12169,18 +12178,16 @@ function altStartWatcher(){
   },err=>console.warn('altWatcher',err));
 }
 setTimeout(altStartWatcher,5000);
-function altVisiblePosts(){
-  return Object.values(_altPosts).filter(p=>{ const c=clients[p.clientId]; return c&&!c.inactive; });
-}
+function altVisiblePosts(){ return Object.values(_altPosts).filter(p=>{ const c=clients[p.clientId]; return c&&!c.inactive; }); }
 function altUpdateBadge(){ const b=document.getElementById('alt-badge'); if(b){ const n=altVisiblePosts().length; b.textContent=n?String(n):''; } }
 function altSince(p){ return Number(p.alteracoesAt||p.lastEdit?.at||p.updatedAt||0); }
-function altAgeInfo(ms){
-  if(!ms) return {txt:'sem data',cls:'mid'};
+function altAgeTxt(ms){
+  if(!ms) return '';
   const h=(Date.now()-ms)/36e5;
-  const txt=h<1?'agora há pouco':h<24?`há ${Math.floor(h)}h`:`há ${Math.floor(h/24)} dia${Math.floor(h/24)>1?'s':''}`;
-  return {txt,cls:h<24?'ok':h<72?'mid':'late'};
+  return h<1?'agora há pouco':h<24?`há ${Math.floor(h)}h`:`há ${Math.floor(h/24)} dia${Math.floor(h/24)>1?'s':''}`;
 }
 function altOpenComments(p){ return (p.comments||[]).map(normalizeComment).filter(c=>!c.resolved); }
+function altDue(p){ return _altPacks[p.packId]?.dueDate||''; }
 async function altLoadPacks(list){
   const {db,doc,getDoc}=window._fb;
   const ids=[...new Set(list.map(p=>p.packId).filter(id=>id&&!_altPacks[id]))];
@@ -12188,17 +12195,12 @@ async function altLoadPacks(list){
 }
 async function renderAlteracoes(){
   altStartWatcher();
+  _altPacks={}; // recarrega as datas de entrega dos cards
   const main=document.getElementById('main');
-  main.innerHTML=`<div class="alt-wrap"><div class="alt-head"><h1>🔧 Em alterações</h1><p>Todos os posts que voltaram do cliente com pedido de ajuste, de todos os clientes. Quando o status muda, o post sai daqui sozinho.</p></div><div id="alt-list"><div class="loading"><div class="spinner"></div></div></div></div>`;
-  try{
-    const {db,collection,query,where,getDocs}=window._fb;
-    const weekAgo=Date.now()-7*864e5;
-    const snap=await getDocs(query(collection(db,'posts'),where('alteracoesResolvedAt','>=',weekAgo)));
-    _altResolvedWeek=snap.size;
-  }catch(e){ _altResolvedWeek=null; }
+  main.innerHTML=`<div class="alt-wrap"><div class="alt-head"><h1>🔧 Em alterações</h1><p>Os posts em alteração de todos os clientes, separados entre Design e Copy. Arraste o card para mudar de coluna. Quando o status muda, o post sai daqui sozinho.</p></div><div id="alt-list"><div class="loading"><div class="spinner"></div></div></div></div>`;
   if(!Object.keys(_altPosts).length){
     const {db,collection,query,where,getDocs}=window._fb;
-    const snap=await getDocs(query(collection(db,'posts'),where('status','==','em_alteracoes')));
+    const snap=await getDocs(query(collection(db,'posts'),where('status','in',ALT_STATUSES)));
     snap.forEach(d=>{ _altPosts[d.id]={id:d.id,...d.data()}; });
     altUpdateBadge();
   }
@@ -12208,77 +12210,65 @@ async function altRenderBody(){
   const box=document.getElementById('alt-list'); if(!box) return;
   const all=altVisiblePosts();
   await altLoadPacks(all);
-  if(!all.length){
-    box.innerHTML=`<div class="alt-empty"><b>🎉</b>Nenhum post em alterações agora.${_altResolvedWeek?`<br>${_altResolvedWeek} ajuste(s) resolvido(s) nos últimos 7 dias.`:''}</div>`;
-    return;
-  }
+  if(!all.length){ box.innerHTML=`<div class="alt-empty"><b>🎉</b>Nenhum post em alterações agora.</div>`; return; }
   const personOf=p=>(_altPacks[p.packId]?.assignees||[]);
-  let list=all.filter(p=>(!_altClientFilter||p.clientId===_altClientFilter)&&(!_altPersonFilter||personOf(p).includes(_altPersonFilter)));
-  // números
-  const byClient={}; all.forEach(p=>{ byClient[p.clientId]=(byClient[p.clientId]||0)+1; });
-  const oldest=[...all].sort((a,b)=>altSince(a)-altSince(b))[0];
-  const oldestAge=altAgeInfo(altSince(oldest));
+  const list=all.filter(p=>(!_altClientFilter||p.clientId===_altClientFilter)&&(!_altPersonFilter||personOf(p).includes(_altPersonFilter)));
+  const design=all.filter(p=>p.status==='em_alteracoes_design').length, copy=all.filter(p=>p.status==='em_alteracoes_copy').length, semArea=all.length-design-copy;
   const openCm=all.reduce((n,p)=>n+altOpenComments(p).length,0);
-  const late=all.filter(p=>altAgeInfo(altSince(p)).cls==='late').length;
-  const soon=all.filter(p=>{ if(!p.postDate) return false; const t=new Date(p.postDate).getTime(); return t-Date.now()<=3*864e5; }).length;
-  const rounds=all.filter(p=>(p.alteracoesCount||1)>1).length;
-  const stats=`<div class="alt-stats">
-    <div class="alt-stat red"><div class="v">${all.length}</div><div class="l">Em alterações</div><div class="s">${Object.keys(byClient).length} cliente(s)</div></div>
-    <div class="alt-stat ${soon?'red':''}"><div class="v">${soon}</div><div class="l">Publicam em até 3 dias</div><div class="s">prioridade agora</div></div>
-    <div class="alt-stat"><div class="v">${late}</div><div class="l">Parados há 3+ dias</div><div class="s">em alterações</div></div>
-    <div class="alt-stat"><div class="v" style="font-size:20px;padding-top:6px">${escHtml(oldestAge.txt)}</div><div class="l">Mais antigo</div><div class="s">${escHtml(clients[oldest.clientId]?.name||'')}</div></div>
+  const stats=`<div class="alt-stats" style="grid-template-columns:repeat(2,minmax(0,260px))">
+    <div class="alt-stat red"><div class="v">${all.length}</div><div class="l">Em alterações</div><div class="s">${design} design · ${copy} copy${semArea?` · ${semArea} sem área`:''}</div></div>
     <div class="alt-stat"><div class="v">${openCm}</div><div class="l">Comentários em aberto</div><div class="s">ainda não resolvidos</div></div>
-    <div class="alt-stat"><div class="v">${rounds}</div><div class="l">2ª rodada ou mais</div><div class="s">voltaram mais de uma vez</div></div>
-    <div class="alt-stat green"><div class="v">${_altResolvedWeek==null?'—':_altResolvedWeek}</div><div class="l">Resolvidos em 7 dias</div><div class="s">saíram de alterações</div></div>
   </div>`;
-  const maxC=Math.max(...Object.values(byClient));
-  const bars=`<div class="alt-bars"><h4>Por cliente (clique para filtrar)</h4>${Object.entries(byClient).sort((a,b)=>b[1]-a[1]).map(([cid,n])=>`<div class="alt-bar ${_altClientFilter===cid?'on':''}" onclick="_altClientFilter=_altClientFilter==='${cid}'?'':'${cid}';altRenderBody()"><span class="nm">${escHtml(clients[cid]?.name||'?')}</span><span class="tr"><i style="width:${Math.round(n/maxC*100)}%"></i></span><span class="ct">${n}</span></div>`).join('')}</div>`;
+  const clientIds=[...new Set(all.map(p=>p.clientId))];
   const people=[...new Set(all.flatMap(personOf))].map(id=>TEAM.find(t=>t.id===id)).filter(Boolean);
   const filters=`<div class="alt-filters">
-    <select onchange="_altClientFilter=this.value;altRenderBody()"><option value="">Todos os clientes</option>${Object.keys(byClient).map(cid=>`<option value="${cid}" ${_altClientFilter===cid?'selected':''}>${escHtml(clients[cid]?.name||'?')}</option>`).join('')}</select>
+    <select onchange="_altClientFilter=this.value;altRenderBody()"><option value="">Todos os clientes</option>${clientIds.map(cid=>`<option value="${cid}" ${_altClientFilter===cid?'selected':''}>${escHtml(clients[cid]?.name||'?')}</option>`).join('')}</select>
     <select onchange="_altPersonFilter=this.value;altRenderBody()"><option value="">Todos os responsáveis</option>${people.map(m=>`<option value="${m.id}" ${_altPersonFilter===m.id?'selected':''}>${escHtml(m.name)}</option>`).join('')}</select>
-    <select onchange="_altSort=this.value;altRenderBody()"><option value="publicacao" ${_altSort==='publicacao'?'selected':''}>Publicação mais próxima primeiro</option><option value="antigos" ${_altSort==='antigos'?'selected':''}>Há mais tempo em alterações</option><option value="recentes" ${_altSort==='recentes'?'selected':''}>Mais recentes primeiro</option><option value="comentarios" ${_altSort==='comentarios'?'selected':''}>Mais comentários em aberto</option></select>
-    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text2);cursor:pointer"><input type="checkbox" ${_altGroup?'checked':''} onchange="_altGroup=this.checked;altRenderBody()"> Agrupar por cliente</label>
+    <select onchange="_altSort=this.value;altRenderBody()"><option value="entrega" ${_altSort==='entrega'?'selected':''}>Entrega mais próxima primeiro</option><option value="antigos" ${_altSort==='antigos'?'selected':''}>Há mais tempo em alterações</option><option value="comentarios" ${_altSort==='comentarios'?'selected':''}>Mais comentários em aberto</option></select>
     ${(_altClientFilter||_altPersonFilter)?`<button class="btn btn-s btn-sm" onclick="_altClientFilter='';_altPersonFilter='';altRenderBody()">Limpar filtros</button>`:''}
   </div>`;
-  const pubMs=p=>{ const t=p.postDate?new Date(p.postDate).getTime():NaN; return Number.isNaN(t)?Infinity:t; };
-  const sorter={publicacao:(a,b)=>pubMs(a)-pubMs(b),antigos:(a,b)=>altSince(a)-altSince(b),recentes:(a,b)=>altSince(b)-altSince(a),comentarios:(a,b)=>altOpenComments(b).length-altOpenComments(a).length}[_altSort];
-  const groups={}; list.sort(sorter).forEach(p=>{ (groups[p.clientId]=groups[p.clientId]||[]).push(p); });
-  const groupOrder=Object.keys(groups).sort((a,b)=>sorter(groups[a][0],groups[b][0]));
+  const dueMs=p=>{ const d=altDue(p); if(!d) return Infinity; const t=new Date(d+'T12:00:00').getTime(); return Number.isNaN(t)?Infinity:t; };
+  const sorter={entrega:(a,b)=>dueMs(a)-dueMs(b)||altSince(a)-altSince(b),antigos:(a,b)=>altSince(a)-altSince(b),comentarios:(a,b)=>altOpenComments(b).length-altOpenComments(a).length}[_altSort];
   const card=p=>{
     const img=(p.finalFiles||[]).find(f=>!igPubIsPdf(f)&&(f.url||f.data));
-    const age=altAgeInfo(altSince(p));
-    const open=altOpenComments(p);
-    const last=open.sort((a,b)=>b.createdAt-a.createdAt)[0];
+    const open=altOpenComments(p).length;
     const pack=_altPacks[p.packId]||{};
+    const due=pack.dueDate?dueUrgencyMeta(pack.dueDate):null;
     const avs=(pack.assignees||[]).map(id=>TEAM.find(t=>t.id===id)).filter(Boolean).map(m=>`<span class="alt-av" title="${escHtml(m.name)}" style="background:${m.color||'#8483ff'}">${escHtml((m.name||'?')[0])}</span>`).join('');
     const round=(p.alteracoesCount||1)>1?`<span class="alt-chip alt-round">${p.alteracoesCount}ª rodada</span>`:'';
+    const age=altAgeTxt(altSince(p));
     const open_=`openClientAndPost('${p.clientId}','${p.packId||''}','${p.id}','alteracoes')`;
-    return `<div class="alt-card">
+    return `<div class="alt-card" draggable="true" ondragstart="_altDragId='${p.id}'">
       ${img?`<img class="alt-thumb" loading="lazy" src="${escHtml(img.url||img.data)}" onclick="${open_}">`:`<div class="alt-thumb" onclick="${open_}">${['reels','tiktok'].includes(String(p.format||'').toLowerCase())?'🎬':'🖼'}</div>`}
       <div class="alt-main">
+        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em">${escHtml(clients[p.clientId]?.name||'')}</div>
         <div class="alt-title" onclick="${open_}">${escHtml(p.title||'Post')}</div>
-        ${altPubLine(p)}
-        <div class="alt-meta">${pack.month?`<span>${escHtml(pack.month)}</span>·`:''}${p.format?`<span>${escHtml(p.format)}</span>`:''}<span class="alt-chip" style="background:var(--bg3);color:var(--text2)">🔧 ${escHtml(age.txt)}</span>${round}${open.length?`<span class="alt-chip" style="background:var(--bg3);color:var(--text2)">💬 ${open.length} em aberto</span>`:''}</div>
-        ${last?`<div class="alt-cm"><b>${escHtml(last.author||'Comentário')}:</b> ${escHtml(last.text)}</div>`:''}
+        <div class="alt-meta">${due?`<span class="alt-due" style="color:${due.color}">📅 Entrega: ${escHtml(due.tag?due.tag.toLowerCase()+' · '+due.text:due.text)}</span>`:`<span class="alt-due" style="color:var(--text3)">📅 sem data no card</span>`}${round}</div>
+        <div class="alt-meta">${pack.month?`<span>${escHtml(pack.month)}</span>·`:''}${p.format?`<span>${escHtml(p.format)}</span>`:''}${age?`<span>· em alteração ${escHtml(age)}</span>`:''}${open?`<span class="alt-chip" style="background:var(--bg3);color:var(--text2)">💬 ${open}</span>`:''}</div>
         <div class="alt-actions"><button class="btn btn-p btn-sm" onclick="${open_}">Abrir post</button><button class="btn btn-s btn-sm" onclick="altMoveTo('${p.id}','revisao')">Ajustado → Revisão</button><span style="margin-left:auto;display:inline-flex;padding-left:4px">${avs}</span></div>
       </div>
     </div>`;
   };
-  box.innerHTML=stats+(Object.keys(byClient).length>1?bars:'')+filters+(list.length?(!_altGroup?`<div class="alt-cards" style="margin-top:6px">${list.map(p=>card(p).replace('<div class="alt-main">',`<div class="alt-main"><div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em">${escHtml(clients[p.clientId]?.name||'')}</div>`)).join('')}</div>`:groupOrder.map(cid=>`<div class="alt-group"><h3>${escHtml(clients[cid]?.name||'?')} <span>${groups[cid].length}</span></h3><div class="alt-cards">${groups[cid].map(card).join('')}</div></div>`).join('')):`<div class="alt-empty">Nenhum post com esses filtros.</div>`);
+  const col=(status,title,who)=>{
+    const items=list.filter(p=>p.status===status).sort(sorter);
+    return `<div class="alt-col" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="this.classList.remove('over');altDrop('${status}')">
+      <div class="alt-col-h"><b>${title}</b><span>${who}</span><i>${items.length}</i></div>
+      ${items.length?items.map(card).join(''):`<div class="alt-empty" style="padding:30px 10px;font-size:12.5px">Nada aqui. 🎉</div>`}
+    </div>`;
+  };
+  const semAreaList=list.filter(p=>p.status==='em_alteracoes').sort(sorter);
+  const triage=semAreaList.length?`<div class="alt-triage"><h4>⚠️ Sem área definida (${semAreaList.length}): arraste para Design ou Copy</h4><div class="alt-cards">${semAreaList.map(p=>card(p).replace('<div class="alt-actions">',`<div class="alt-actions"><button class="btn btn-s btn-sm" onclick="altMoveTo('${p.id}','em_alteracoes_design',true)">→ Design</button><button class="btn btn-s btn-sm" onclick="altMoveTo('${p.id}','em_alteracoes_copy',true)">→ Copy</button>`)).join('')}</div></div>`:'';
+  box.innerHTML=stats+filters+triage+`<div class="alt-board">${col('em_alteracoes_design','DESIGN','Ana')}${col('em_alteracoes_copy','COPY','Juliana')}</div>`;
 }
-function altPubLine(p){
-  if(!p.postDate) return `<div class="alt-meta"><span class="alt-chip" style="background:var(--bg3);color:var(--text3)">📅 sem data de publicação</span></div>`;
-  const t=new Date(p.postDate); const d=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
-  const when=t.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.','');
-  const rel=d<0?`atrasado ${-d} dia${d<-1?'s':''}`:d===0?'publica hoje':d===1?'publica amanhã':`publica em ${d} dias`;
-  const cls=d<=1?'late':d<=3?'mid':'ok';
-  return `<div class="alt-meta"><span class="alt-chip alt-age ${cls}">📅 ${escHtml(rel)}</span><span>${escHtml(when)}</span></div>`;
+async function altDrop(status){
+  const pid=_altDragId; _altDragId=null;
+  const p=_altPosts[pid]; if(!p||p.status===status) return;
+  await altMoveTo(pid,status,true);
 }
-async function altMoveTo(pid,status){
+async function altMoveTo(pid,status,silent=false){
   const p=_altPosts[pid]; if(!p) return;
   const label=getPostStatusDef(status,p).label;
-  if(!confirm(`Mover "${p.title||'Post'}" para ${label}?`)) return;
+  if(!silent&&!confirm(`Mover "${p.title||'Post'}" para ${label}?`)) return;
   const had=!!posts[pid];
   try{
     if(!had) posts[pid]={...p};
