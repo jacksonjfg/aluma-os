@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -115,7 +115,7 @@
   --text:#eeedf8;--text2:#a8a6c8;--text3:#9896b8;
   --accent:#8483ff;--accent2:#6c6bef;--ag:rgba(132,131,255,0.13);
   --red:#ff5252;--green:#4ade80;--blue:#60a5fa;--orange:#fb923c;--yellow:#facc15;--pink:#f472b6;--teal:#2dd4bf;
-  --sp:#fb923c;--sc:#60a5fa;--sd:#facc15;--sr:#f472b6;--spdf:#c084fc;--se:#f97316;--sent:#2dd4bf;--salt:#ff5252;--sag:#818cf8;--scon:#4ade80;--scan:#ef4444;
+  --sp:#fb923c;--sc:#60a5fa;--sd:#facc15;--sr:#f472b6;--spdf:#c084fc;--se:#f97316;--sent:#2dd4bf;--salt:#ff5252;--sag:#3b82f6;--scon:#166534;--scan:#ef4444;
   --sw:228px;--th:48px;--r:10px;--rs:7px;--shad:0 4px 24px rgba(0,0,0,0.45);
 }
 [data-theme="light"]{--bg:#f2f2f7;--bg2:#fff;--bg3:#f0f0f6;--bg4:#e8e8f2;--bg5:#dddde8;--border:#e0e0ee;--border2:#cccce0;--text:#0f0f28;--text2:#5e5c80;--text3:#9897b8;--ag:rgba(132,131,255,0.09);--shad:0 4px 24px rgba(0,0,0,0.08);}
@@ -250,11 +250,12 @@ h1,h2,h3,.bold-title{font-weight:700;letter-spacing:-.3px;}
 .se{color:var(--se);background:rgba(249,115,22,.12);}
 .sent{color:var(--sent);background:rgba(45,212,191,.12);}
 .salt{color:var(--salt);background:rgba(255,82,82,.12);}
-.sag{color:var(--sag);background:rgba(129,140,248,.12);}
-.scon{color:var(--scon);background:rgba(74,222,128,.12);}
-.sagd{color:#38bdf8;background:rgba(56,189,248,.12);}
-.spag{color:#818cf8;background:rgba(129,140,248,.12);}
-.dagd{background:#38bdf8;}.dpag{background:#818cf8;}
+.sag{color:#111;background:#3b82f6;}
+.scon{color:#fff;background:#166534;}
+.sagd{color:#14532d;background:#86efac;}
+.spag{color:#111;background:#3b82f6;}
+.sve{color:#fff;background:#c026d3;}.dve{background:#c026d3;}
+.dagd{background:#86efac;}.dpag{background:#3b82f6;}
 .scan{color:var(--scan);background:rgba(239,68,68,.12);}
 .smat{color:var(--teal);background:rgba(45,212,191,.12);}
 .dp{background:var(--sp);}.dc{background:var(--sc);}.dd{background:var(--sd);}.dr{background:var(--sr);}
@@ -1143,6 +1144,35 @@ input[type="date"]::-webkit-calendar-picker-indicator,input[type="datetime-local
 
 .central-search{width:min(520px,100%);display:block}.central-edit-modal .mhdr .mtitle{flex:1}.central-edit-scroll>.flbl,.central-meeting-fields .flbl{display:block;margin-bottom:6px}.central-edit-scroll>.fi{display:block;width:100%}.central-document>a.btn{margin-bottom:18px}
 .client-visibility{border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin:18px 0 8px;min-width:0;background:var(--bg3)}.client-visibility legend{font-size:12px;font-weight:700;color:var(--text2);padding:0 6px}.client-visibility label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);padding:7px 0;cursor:pointer;line-height:1.5}.client-visibility input{width:17px;height:17px;flex-shrink:0;accent-color:var(--accent)}
+/* Keep wide month grids inside their own scroll region, never outside the page. */
+.main,.calwrap,#ct,#todos-tab,#clc-grid,#cal-grid,#aluma-content{min-width:0;max-width:100%}
+.calwrap{box-sizing:border-box;width:100%;min-height:0;overflow:auto}
+.calendar-month-scroll,.igc-preview-scroll{width:100%;max-width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:8px}
+.calendar-month-scroll .calgrid{min-width:720px;grid-template-columns:repeat(7,minmax(100px,1fr))}
+.calendar-month-scroll .calgrid .cal-d{height:auto!important;max-height:none!important;min-height:120px!important;min-width:0}
+.calendar-month-scroll .cal-post{font-size:11px;min-height:30px;line-height:1.5;padding:6px}
+.igc-preview-scroll .igc-grid{min-width:1050px;grid-template-columns:repeat(7,minmax(140px,1fr));overflow:visible;padding:4px 2px 16px;min-height:0}
+.igc-preview-scroll .igc-day{min-width:0;overflow:visible}.igc-preview-scroll .igc-dh{position:sticky;top:0;z-index:2;background:var(--bg2)}
+.calendar-month-scroll::-webkit-scrollbar,.igc-preview-scroll::-webkit-scrollbar,.pauta-scroll::-webkit-scrollbar,.aluma-cal-scroll::-webkit-scrollbar{height:12px;width:12px}
+.calendar-month-scroll::-webkit-scrollbar-thumb,.igc-preview-scroll::-webkit-scrollbar-thumb,.pauta-scroll::-webkit-scrollbar-thumb,.aluma-cal-scroll::-webkit-scrollbar-thumb{background:var(--text3);border:3px solid var(--bg2);border-radius:8px}
+.calendar-display-toggle{display:flex;gap:3px;align-items:center;width:max-content;max-width:100%;padding:3px;border:1px solid var(--border);border-radius:6px;margin-bottom:16px;background:var(--bg3)}
+.calendar-display-toggle button{border:0;background:transparent;color:var(--text2);font:inherit;font-size:12px;padding:8px 14px;min-height:36px;border-radius:4px;cursor:pointer}
+.calendar-display-toggle button.selected{background:var(--accent2);color:#fff}
+.calendar-agenda{display:flex;flex-direction:column;gap:24px;min-width:0}.calendar-agenda-day{min-width:0}.calendar-agenda-day>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:8px 0 12px;border-bottom:1px solid var(--border);margin-bottom:10px}.calendar-agenda-day>header time{font-size:14px;font-weight:700;text-transform:capitalize;color:var(--text)}.calendar-agenda-day>header>span{font-size:11px;color:var(--text3)}.calendar-agenda-day.today>header time{color:var(--accent)}
+.calendar-agenda-post{width:100%;display:flex;align-items:flex-start;gap:14px;text-align:left;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:6px;background:var(--bg2);color:var(--text);font:inherit;cursor:pointer;padding:12px;margin-bottom:10px;box-sizing:border-box;min-width:0;overflow:hidden}
+.calendar-agenda-post:hover{border-top-color:var(--border2);border-right-color:var(--border2);border-bottom-color:var(--border2)}.calendar-agenda-thumb{width:84px;flex:0 0 84px;min-width:0}.calendar-agenda-thumb .igc-thumb{width:100%;aspect-ratio:4/5;min-height:0;border-radius:4px;overflow:hidden}.calendar-agenda-thumb .igc-thumb img,.calendar-agenda-thumb .igc-thumb video{width:100%;height:100%;object-fit:cover}.calendar-agenda-thumb .igc-ph{font-size:10px;overflow:hidden;line-height:1.4;padding:5px}.calendar-agenda-thumb .igc-badge{font-size:8px;padding:2px 3px}.calendar-agenda-thumb .igc-count{font-size:8px;padding:2px 3px}
+.calendar-agenda-copy{flex:1;min-width:0}.calendar-agenda-copy strong{display:block;font-size:14px;font-weight:650;line-height:1.6;overflow-wrap:anywhere;white-space:normal}.calendar-agenda-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;color:var(--text3);margin-bottom:5px}.calendar-agenda-meta time{font-weight:700;color:var(--text2)}.calendar-agenda-client{font-size:12px;color:var(--accent);font-weight:600;overflow-wrap:anywhere;margin-bottom:3px}.calendar-agenda-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.calendar-agenda-badges>span{font-size:10px;line-height:1.4;padding:3px 6px;border-radius:4px;white-space:normal}.calendar-agenda-empty{font-size:13px;color:var(--text3);padding:28px 0}
+.pauta-scroll{box-sizing:border-box;max-width:100%;min-width:0}.aluma-cal-scroll{max-width:100%;min-width:0;overscroll-behavior-x:contain}
+@media(max-width:1100px){
+  .calwrap{padding:14px!important}.calnav{gap:8px;align-items:center}.calnav .calmtitle{min-width:0;flex:1;margin:0;font-size:16px;text-align:center;white-space:normal;line-height:1.5;overflow-wrap:anywhere}.calnav-btn{flex:0 0 36px;height:36px}.calnav .calendar-today{margin-left:0;flex-shrink:0;min-height:36px}
+  .cal-filters{display:flex;flex-direction:row;gap:8px;width:100%;margin-left:0;min-width:0}.cal-filters .calf{flex:1;min-width:0;max-width:100%;width:0;min-height:40px;font-size:13px}
+  .calnav .igc-toggle{display:flex;flex:0 0 100%;width:100%;max-width:100%;box-sizing:border-box;flex-wrap:wrap;gap:3px;margin:4px 0 0;padding:3px}.calnav .igc-toggle button{flex:1 1 calc(50% - 6px);white-space:normal;min-width:0;min-height:38px;padding:7px 5px;font-size:12px}
+  .igc-preview-scroll .igc-grid{min-width:1050px}.igc-preview-scroll .igc-week .igc-day{min-height:360px}.pauta-scroll{padding:12px!important}.pauta-toolbar{margin-left:0;width:100%;flex-wrap:wrap}.pauta-toolbar .btn{white-space:normal}
+  #aluma-content .calnav{min-width:0}#aluma-content .aluma-cal-scroll{width:100%;box-sizing:border-box}#aluma-content .aluma-cal-grid{grid-template-columns:repeat(7,minmax(100px,1fr))}
+}
+@media(max-width:400px){.calendar-agenda-thumb{width:68px;flex-basis:68px}.calendar-agenda-post{gap:10px;padding:10px}.calendar-agenda-copy strong{font-size:13px}.calnav .calmtitle{font-size:14px}.cal-filters{flex-direction:column}.cal-filters .calf{width:100%;flex:auto}}
+
+:root{--status-agendado-ink:#bbf7d0;--status-publicado-ink:#4ade80;--status-agendar-ink:#93c5fd;--status-video-ink:#e879f9}[data-theme="light"]{--status-agendado-ink:#15803d;--status-publicado-ink:#166534;--status-agendar-ink:#1d4ed8;--status-video-ink:#a21caf}
 </style>
 </head>
 <body>
@@ -1366,7 +1396,7 @@ const PACK_STATUSES=[
   {id:'entregue',label:'Entregue',cls:'ent'},
   {id:'em_alteracoes',label:'Em Alterações',cls:'alt'},
   {id:'para_agendar',label:'Para agendar',cls:'pag'},
-  {id:'agendamento',label:'Agendamento',cls:'ag'},
+  {id:'agendamento',label:'Agendamento',cls:'agd'},
   {id:'concluido',label:'Concluído',cls:'con'}
 ];
 const POST_BASE_STATUSES=[
@@ -1387,15 +1417,15 @@ const POST_BASE_STATUSES=[
 const POST_REELS_EXTRA_STATUSES=[
   {id:'cliente_gravando',label:'Cliente gravando',cls:'c'},
   {id:'material_recebido',label:'Material recebido',cls:'mat'},
-  {id:'video_em_edicao',label:'Vídeo em edição',cls:'ag'}
+  {id:'video_em_edicao',label:'Vídeo em edição',cls:'ve'}
 ];
 const AUDIOVISUAL_ENTRY_STATUSES=['material_recebido','video_em_edicao'];
 const AUDIOVISUAL_STATUSES=[
   {id:'material_recebido',label:'Material recebido',color:'#2dd4bf'},
-  {id:'em_edicao',label:'Em edição',color:'#818cf8'},
+  {id:'em_edicao',label:'Em edição',color:'#c026d3'},
   {id:'revisao_interna',label:'Revisão interna',color:'#f472b6'},
   {id:'ajustes',label:'Ajustes',color:'#fb923c'},
-  {id:'finalizado',label:'Finalizado',color:'#4ade80'}
+  {id:'finalizado',label:'Finalizado',color:'#166534'}
 ];
 const AUDIOVISUAL_LEVELS=[
   {id:'facil',label:'Fácil',hint:'Vídeo curto'},
@@ -1446,6 +1476,10 @@ function getPackOperationalMonth(pack){
 }
 function statusColorById(status){
   return (typeof STATUS_SOLID!=='undefined'&&STATUS_SOLID[status]) || '#8483ff';
+}
+function postStatusSurface(status){
+  const color=statusColorById(status);
+  return {background:['agendado','concluido','agendamento','para_agendar','video_em_edicao'].includes(status)?color:color+'26',text:status==='agendado'?'#14532d':['concluido','video_em_edicao'].includes(status)?'#fff':['agendamento','para_agendar'].includes(status)?'#111':color};
 }
 const DAILY_VERSES=[
   {ref:'Provérbios 16:3',text:'Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.'},
@@ -2086,7 +2120,7 @@ function renderGlobalCard(pack, statusObj){
   const type = pack.type || 'Feed';
   const statusId = normalizePackStatusId(pack.status);
   const s = statusObj || getPackStatusDef(pack.status);
-  const statusColors = {planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'129,140,248',agendamento:'56,189,248',agendado:'56,189,248',concluido:'74,222,128'};
+  const statusColors = {planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'59,130,246',agendamento:'134,239,172',agendado:'134,239,172',concluido:'22,101,52'};
   const rgb = statusColors[statusId] || '132,131,255';
   const solidBg = PACK_SOLID[statusId] || '#8483ff';
   
@@ -2568,7 +2602,7 @@ function renderCard(pack){
   const type=pack.type||'Feed';
   const statusId=normalizePackStatusId(pack.status);
   const s=getPackStatusDef(pack.status);
-  const statusColors={planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'129,140,248',agendamento:'56,189,248',agendado:'56,189,248',concluido:'74,222,128'};
+  const statusColors={planejamento:'251,146,60',copy:'96,165,250',design:'250,204,21',revisao:'244,114,182',para_entregar:'192,132,252',entregue:'45,212,191',em_alteracoes:'255,82,82',para_agendar:'59,130,246',agendamento:'134,239,172',agendado:'134,239,172',concluido:'22,101,52'};
   const rgb=statusColors[statusId]||'132,131,255';
   const solidBg=PACK_SOLID[statusId]||'#8483ff';
   
@@ -2635,10 +2669,10 @@ async function setPackMonth(id,m){
 }
 
 // STATUS DD
-const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',em_alteracoes_design:'#ff5252',em_alteracoes_copy:'#ff5252',para_agendar:'#818cf8',agendamento:'#818cf8',agendado:'#38bdf8',concluido:'#4ade80',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#818cf8'};
-const STATUS_TEXT={design:'#111',concluido:'#111',pdf:'#111',para_entregar:'#111'};
-// cores dos packs: Para agendar = roxo (igual ao post), Agendamento = azul (igual ao post Agendado)
-const PACK_SOLID={...STATUS_SOLID,para_agendar:'#818cf8',agendamento:'#38bdf8'};
+const STATUS_SOLID={planejamento:'#fb923c',copy:'#60a5fa',design:'#facc15',revisao:'#f472b6',pdf:'#c084fc',para_entregar:'#c084fc',entregue:'#2dd4bf',em_alteracoes:'#ff5252',em_alteracoes_design:'#ff5252',em_alteracoes_copy:'#ff5252',para_agendar:'#3b82f6',agendamento:'#3b82f6',agendado:'#86efac',concluido:'#166534',cancelado:'#ef4444',cliente_gravando:'#60a5fa',material_recebido:'#2dd4bf',video_em_edicao:'#c026d3'};
+const STATUS_TEXT={design:'#111',concluido:'#fff',agendado:'#14532d',agendamento:'#14532d',para_agendar:'#111',pdf:'#111',para_entregar:'#111'};
+// Packs keep their existing workflow; Agendamento is the scheduled stage.
+const PACK_SOLID={...STATUS_SOLID,agendamento:'#86efac'};
 function buildSDD(packId,status){
   const s=getPackStatusDef(status);
   const bg=PACK_SOLID[s.id]||'#8483ff';
@@ -2933,8 +2967,9 @@ function renderPostsList(){
     </div>
   </div>${list.map(p=>{
     const s=getPostStatusDef(p.status,p);
-    const sColors={p:'#fb923c',c:'#60a5fa',d:'#facc15',r:'#f472b6',pdf:'#c084fc',ent:'#2dd4bf',alt:'#ff5252',ag:'#818cf8',agd:'#38bdf8',pag:'#818cf8',con:'#4ade80',can:'#ef4444',mat:'#2dd4bf'};
+    const sColors={p:'#fb923c',c:'#60a5fa',d:'#facc15',r:'#f472b6',pdf:'#c084fc',ent:'#2dd4bf',alt:'#ff5252',ag:'#3b82f6',agd:'#86efac',pag:'#3b82f6',con:'#166534',ve:'#c026d3',can:'#ef4444',mat:'#2dd4bf'};
     const sc=sColors[s.cls]||'#8483ff';
+    const textColor=({agd:'var(--status-agendado-ink)',con:'var(--status-publicado-ink)',ag:'var(--status-agendar-ink)',pag:'var(--status-agendar-ink)',ve:'var(--status-video-ink)'})[s.cls]||sc;
     const visualIndex=list.findIndex(x=>x.id===p.id)+1;
     const idxLabel=`Post ${String(visualIndex).padStart(2,'0')} - `;
     const cleanTitle=String(p.title||'Tema').replace(/^Post\s*\d+\s*[-—]\s*/i,'').trim()||'Tema';
@@ -2946,8 +2981,8 @@ function renderPostsList(){
     const active=currentPostId===p.id;
     return `<div class="mpost-item mpost-status-card ${active?'active':''}" onclick="openPost('${p.id}')" style="background:${sc}18;border-left-color:${sc};${active?`border-color:${sc};box-shadow:0 0 0 2px ${sc}33`:''}">
       <div style="flex:1;min-width:0">
-        <div class="mpost-name" style="${active?`color:${sc};font-weight:760`:''}">${idxLabel}${cleanTitle}</div>
-        <div style="font-size:10px;font-weight:800;color:${sc};margin-top:3px">${s.label}</div>
+        <div class="mpost-name" style="${active?`color:${textColor};font-weight:760`:''}">${idxLabel}${cleanTitle}</div>
+        <div style="font-size:10px;font-weight:800;color:${textColor};margin-top:3px">${s.label}</div>
         ${videoMeta}
         ${formatTag}
       </div>
@@ -5177,7 +5212,7 @@ async function renderClientCalInto(container){ container.setAttribute('style','f
   await renderCLCGrid();
 }
 async function renderCLCGrid(){
-  if(typeof _clcMode!=='undefined'&&_clcMode!=='lista'&&typeof igCalRenderPreview==='function') return igCalRenderPreview();
+  if(typeof _clcMode!=='undefined'&&!['lista','agenda'].includes(_clcMode)&&typeof igCalRenderPreview==='function') return igCalRenderPreview();
   const g=document.getElementById('clc-grid'); if(g) g.removeAttribute('style');
   const {db,collection,getDocs,query,where}=window._fb;
   const yr=cliCalDate.getFullYear(),mo=cliCalDate.getMonth();
@@ -5248,8 +5283,36 @@ function calendarVisibleRange(yr,mo){
   end.setHours(23,59,59,999);
   return {start,end,total};
 }
+const _responsiveCalendarCache={};
+function smallCalendarScreen(){return window.matchMedia('(max-width:1100px)').matches;}
+function readCalendarMode(key,fallback,allowed){try{const value=localStorage.getItem(key);return allowed.includes(value)?value:fallback;}catch(e){return fallback;}}
+function generalCalendarMode(){return readCalendarMode('aluma_general_calendar_'+(smallCalendarScreen()?'mobile':'desktop'),smallCalendarScreen()?'agenda':'month',['agenda','month']);}
+function generalCalendarToggle(){const mode=generalCalendarMode();return `<div class="calendar-display-toggle" role="group" aria-label="Visualização do calendário">${[['agenda','Agenda'],['month','Mês']].map(([id,label])=>`<button type="button" class="${mode===id?'selected':''}" aria-pressed="${mode===id}" onclick="setGeneralCalendarMode('${id}')">${label}</button>`).join('')}</div>`;}
+function setGeneralCalendarMode(mode){
+  if(!['agenda','month'].includes(mode))return;
+  try{localStorage.setItem('aluma_general_calendar_'+(smallCalendarScreen()?'mobile':'desktop'),mode);}catch(e){}
+  const cached=_responsiveCalendarCache['cal-grid'];if(cached)buildCalGrid(cached.cid,cached.yr,cached.mo,cached.postsArr,cached.showClient);
+}
+function renderCalendarAgenda(items,yr,mo,showClient){
+  const sorted=items.filter(p=>{const d=new Date(p.postDate);return d.getFullYear()===yr&&d.getMonth()===mo;}).sort((a,b)=>new Date(a.postDate)-new Date(b.postDate)||String(a.id).localeCompare(String(b.id)));
+  const groups=new Map();sorted.forEach(p=>{const key=calendarDateKey(new Date(p.postDate));if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);});
+  if(!groups.size)return '<div class="calendar-agenda-empty">Nenhuma publicação neste mês.</div>';
+  const today=calendarDateKey(new Date());
+  return '<div class="calendar-agenda">'+Array.from(groups,([date,posts])=>`<section class="calendar-agenda-day ${date===today?'today':''}"><header><time datetime="${date}">${new Date(date+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</time><span>${posts.length} ${posts.length===1?'publicação':'publicações'}</span></header>${posts.map(post=>{
+    const status=getPostStatusDef(post.status,post),color=statusColorById(post.status),surface=postStatusSurface(post.status),client=clients[post.clientId];
+    const thumb=typeof igCalThumb==='function'?igCalThumb(post):'';
+    const publish=post.igPublish?.status,igStatus=typeof IG_PUB_STATUS!=='undefined'?IG_PUB_STATUS[publish]:null;
+    return `<button type="button" class="calendar-agenda-post" draggable="true" ondragstart="calDragStart(event,'${post.id}')" onclick="${showClient?'showPV':'igPubOpen'}('${post.id}')" style="border-left-color:${color}" title="${escHtml(post.title||'Post')}">${thumb?`<div class="calendar-agenda-thumb">${thumb}</div>`:''}<div class="calendar-agenda-copy"><div class="calendar-agenda-meta"><time>${new Date(post.postDate).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</time><span>${escHtml(post.format||'')}</span></div>${showClient?`<div class="calendar-agenda-client">${escHtml(client?.name||'Cliente')}</div>`:''}<strong>${escHtml(post.title||'Post')}</strong><div class="calendar-agenda-badges"><span style="color:${surface.text};background:${surface.background}">${escHtml(status.label)}</span>${igStatus?`<span class="igp-pill ${igStatus.cls}">IG: ${escHtml(igStatus.label)}</span>`:''}</div></div></button>`;
+  }).join('')}</section>`).join('')+'</div>';
+}
 function buildCalGrid(cid,yr,mo,postsArr,showClient){
   const wrap=document.getElementById(cid); if(!wrap) return;
+  _responsiveCalendarCache[cid]={cid,yr,mo,postsArr,showClient};
+  if((cid==='clc-grid'&&typeof _clcMode!=='undefined'&&_clcMode==='agenda')||(cid==='cal-grid'&&generalCalendarMode()==='agenda')){
+    window._calP={};postsArr.forEach(p=>window._calP[p.id]=p);
+    wrap.innerHTML=(showClient?generalCalendarToggle():'')+renderCalendarAgenda(postsArr,yr,mo,showClient);
+    return;
+  }
   const today=new Date();
   const range=calendarVisibleRange(yr,mo);
   const pbd={};
@@ -5274,7 +5337,7 @@ function buildCalGrid(cid,yr,mo,postsArr,showClient){
       ondrop="dropCalPost(event,'${dateStr}',${yr},${mo})">
       <div class="cal-dn">${dayNum}</div>
       ${dp.map(p=>{
-        const cl=clients[p.clientId]; const color=statusColorById(p.status);
+        const cl=clients[p.clientId]; const color=statusColorById(p.status),surface=postStatusSurface(p.status);
         const cn=showClient?(cl?.name||'?').split(' ')[0]+': ':'';
         const time=p.postDate?new Date(p.postDate).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' ':'';
         const idx=Object.values(posts).sort((a,b)=>(a.order||0)-(b.order||0)).findIndex(x=>x.id===p.id)+1;
@@ -5283,7 +5346,7 @@ function buildCalGrid(cid,yr,mo,postsArr,showClient){
         const formatSlug=String(p.format||'').toLowerCase().replace(/\s/g,'');
         const formatBadge=(!showClient&&p.format)?`<span class="ktag tag-${formatSlug}" style="font-size:9px;padding:1px 5px;line-height:1;flex-shrink:0">${p.format}</span>`:'';
         return `<div class="cal-post" draggable="true"
-          style="background:${color}22;color:${color};display:flex;align-items:center;gap:4px"
+          style="background:${surface.background};color:${surface.text};border-left-color:${color};display:flex;align-items:center;gap:4px"
           ondragstart="calDragStart(event,'${p.id}')"
           onclick="showPV('${p.id}')"
           title="${cl?.name||''}: ${p.title||''}">${formatBadge}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</span></div>`;
@@ -5295,7 +5358,7 @@ function buildCalGrid(cid,yr,mo,postsArr,showClient){
     d.setDate(range.start.getDate()+i);
     cells+=makeCell(d);
   }
-  wrap.innerHTML=`<div class="calgrid">${hdrs.map(h=>`<div class="cal-dh">${h}</div>`).join('')}${cells}</div>`;
+  wrap.innerHTML=(showClient?generalCalendarToggle():'')+`<div class="calendar-month-scroll" role="region" aria-label="Calendário mensal" tabindex="0"><div class="calgrid">${hdrs.map(h=>`<div class="cal-dh">${h}</div>`).join('')}${cells}</div></div>`;
 }
 let _calDragId=null;
 function calDragStart(e,pid){ _calDragId=pid; e.dataTransfer.effectAllowed='move'; }
@@ -8783,7 +8846,7 @@ const ALUMA_CONTENT_STATUSES = [
   { id: 'design', label: 'Design', color: '#38bdf8', icon: '▣' },
   { id: 'editando', label: 'Editando', color: '#f472b6', icon: '✎' },
   { id: 'programar', label: 'Programar', color: '#facc15', icon: '◷' },
-  { id: 'postado', label: 'Postado', color: '#4ade80', icon: '✓' }
+  { id: 'postado', label: 'Postado', color: '#166534', icon: '✓' }
 ];
 
 function alumaEsc(value){
@@ -9001,7 +9064,7 @@ function renderAlumaTypeBoard(items){
   const postedItems = items.filter(c=>alumaStatusId(c.status)==='postado');
   const usedTypes = new Set(activeItems.map(c=>alumaTypeId(c.contentType)));
   const typeCols = [ALUMA_UNTYPED, ...getAlumaContentTypes(true).filter(t=>t.active || usedTypes.has(t.id))];
-  const cols = [...typeCols, {id:'postado',label:'Postado',color:'#94a3b8',icon:'✓'}];
+  const cols = [...typeCols, {id:'postado',label:'Postado',color:'#166534',icon:'✓'}];
   return `<div style="overflow-x:auto;padding-bottom:8px"><div class="aluma-board" style="--aluma-cols:${cols.length}">${cols.map(col=>{
     const isPosted = col.id === 'postado';
     const colItems = isPosted ? postedItems : activeItems.filter(c=>alumaTypeId(c.contentType)===col.id);
@@ -11508,7 +11571,7 @@ startDateEnhancement();
   if (!('serviceWorker' in navigator)) return;
   if (!['http:', 'https:'].includes(window.location.protocol)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js?v=66').then(function(reg){ reg.update(); }).catch(function(err){
+    navigator.serviceWorker.register('./sw.js?v=68').then(function(reg){ reg.update(); }).catch(function(err){
       console.warn('Service worker registration failed:', err);
     });
   });
@@ -11520,9 +11583,9 @@ startDateEnhancement();
 .igp-title{font-size:14px;font-weight:850;color:var(--text)}
 .igp-pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
 .igp-pill.none{background:var(--bg3);color:var(--text3);border-color:var(--border)}
-.igp-pill.ag{background:rgba(129,140,248,.16);color:#a5b4fc;border-color:rgba(129,140,248,.35)}
+.igp-pill.ag{background:#86efac;color:#14532d;border-color:#4ade80}
 .igp-pill.pr{background:rgba(250,204,21,.14);color:#facc15;border-color:rgba(250,204,21,.35)}
-.igp-pill.ok{background:rgba(74,222,128,.14);color:#4ade80;border-color:rgba(74,222,128,.35)}
+.igp-pill.ok{background:#166534;color:#fff;border-color:#166534}
 .igp-pill.er{background:rgba(255,82,82,.14);color:#ff7b7b;border-color:rgba(255,82,82,.35)}
 .igp-pill.cn{background:var(--bg3);color:var(--text3);border-color:var(--border)}
 .igp-acc{font-size:12px;color:var(--text3);margin-left:auto}
@@ -12060,14 +12123,22 @@ function igPubWatchTab(){
 }
 
 // ---------- calendário com prévia (cliente) ----------
-let _clcMode=(()=>{ try{ return localStorage.getItem('aluma_clc_mode')||'lista'; }catch(_){ return 'lista'; } })();
+function preferredClientCalendarMode(){return readCalendarMode(smallCalendarScreen()?'aluma_clc_mode_mobile':'aluma_clc_mode',smallCalendarScreen()?'agenda':'lista',['agenda','lista','semana','mes']);}
+let _clcMode=preferredClientCalendarMode();
+window.matchMedia('(max-width:1100px)').addEventListener('change',()=>{
+  _clcMode=preferredClientCalendarMode();
+  const toggle=document.querySelector('.igc-toggle');if(toggle)toggle.outerHTML=igCalToggleHtml();
+  if(document.getElementById('clc-grid'))renderCLCGrid().catch(e=>console.warn('Calendar resize:',e));
+  const cached=_responsiveCalendarCache['cal-grid'];if(cached&&document.getElementById('cal-grid'))buildCalGrid(cached.cid,cached.yr,cached.mo,cached.postsArr,cached.showClient);
+});
 function igCalSetMode(mode){
-  _clcMode=mode; try{ localStorage.setItem('aluma_clc_mode',mode); }catch(_){}
-  document.querySelectorAll('.igc-toggle button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+  if(!['agenda','lista','semana','mes'].includes(mode))return;
+  _clcMode=mode; try{ localStorage.setItem(smallCalendarScreen()?'aluma_clc_mode_mobile':'aluma_clc_mode',mode); }catch(_){}
+  document.querySelectorAll('.igc-toggle button').forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active);});
   renderCLCGrid();
 }
 function igCalToggleHtml(){
-  return `<div class="igc-toggle">${[['lista','Lista'],['semana','Prévia semanal'],['mes','Prévia mensal']].map(([m,l])=>`<button data-mode="${m}" class="${_clcMode===m?'on':''}" onclick="igCalSetMode('${m}')">${l}</button>`).join('')}</div>`;
+  return `<div class="igc-toggle" role="group" aria-label="Visualização do calendário">${[['agenda','Agenda'],['lista','Calendário'],['semana','Prévia semanal'],['mes','Prévia mensal']].map(([m,l])=>`<button type="button" data-mode="${m}" class="${_clcMode===m?'on':''}" aria-pressed="${_clcMode===m}" onclick="igCalSetMode('${m}')">${l}</button>`).join('')}</div>`;
 }
 function igCalNet(post){
   const f=String(post.format||'').toLowerCase();
@@ -12089,7 +12160,7 @@ function igCalThumb(post){
 function igCalCard(post){
   const net=igCalNet(post);
   const time=post.postDate?new Date(post.postDate).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
-  const sd=getPostStatusDef(post.status,post); const color=statusColorById(post.status);
+  const sd=getPostStatusDef(post.status,post); const color=statusColorById(post.status),surface=postStatusSurface(post.status);
   const ip=post.igPublish||{}; const ist=ip.status&&IG_PUB_STATUS[ip.status]?ip.status:'';
   const igPill=ist&&!['cancelado'].includes(ist)&&!(ist==='agendado'&&post.status==='agendado')&&!(ist==='publicado'&&post.status==='concluido')?`<span class="igc-pill igp-pill ${IG_PUB_STATUS[ist].cls}">IG: ${IG_PUB_STATUS[ist].label}</span>`:'';
   const manual=net.manual&&post.status!=='concluido'?`<span class="igc-manual">publicar manual</span>`:'';
@@ -12097,7 +12168,7 @@ function igCalCard(post){
     <div class="igc-top"><span class="igc-net ${net.cls}">${net.ch}</span><span>${time}</span><span style="margin-left:auto;font-weight:700;color:var(--text3)">${escHtml(post.format||'')}</span></div>
     ${igCalThumb(post)}
     <div class="igc-title">${escHtml((post.title||'Post').replace(/^Post \d+ - /,''))}</div>
-    <div class="igc-foot"><span class="igc-pill" style="background:${color}26;color:${color}">${escHtml(sd.label)}</span>${igPill}${manual}</div>
+    <div class="igc-foot"><span class="igc-pill" style="background:${surface.background};color:${surface.text}">${escHtml(sd.label)}</span>${igPill}${manual}</div>
   </div>`;
 }
 async function igCalRenderPreview(){
@@ -12136,7 +12207,7 @@ async function igCalRenderPreview(){
     </div>`;
   }
   wrap.setAttribute('style','flex:1;min-height:0;display:flex;flex-direction:column');
-  wrap.innerHTML=`<div class="igc-grid ${week?'igc-week':'igc-month'}">${heads}${cells}</div>`;
+  wrap.innerHTML=`<div class="igc-preview-scroll" role="region" aria-label="${week?'Prévia semanal':'Prévia mensal'}" tabindex="0"><div class="igc-grid ${week?'igc-week':'igc-month'}">${heads}${cells}</div></div>`;
 }
 
 // ---------- aviso de token da Meta perto de vencer ----------
